@@ -49,6 +49,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # custom middleware here:
+    'profiles.middlesware.ContextMiddleware'
 ]
 
 ROOT_URLCONF = 'fyp_identity_api.urls'

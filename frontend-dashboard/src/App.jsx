@@ -23,9 +23,10 @@ function App() {
       setProfile(response.data);
     } catch (error) {
       if (error.response && error.response.status === 401) {
-              logout(); // Auto logout if token expires
+        console.log("Token expired. Logging out...");
+        logout(); // Auto logout if token expires
+        return;
       }
-      console.error("Error fetching profile:", error);
       alert("Error: " + (error.response?.data?.detail || error.message));
     } finally {
       setLoading(false);

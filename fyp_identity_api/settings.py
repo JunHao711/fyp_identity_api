@@ -62,11 +62,21 @@ MIDDLEWARE = [
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
     ),
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle', # For strangers
+        'rest_framework.throttling.UserRateThrottle'  # For logged-in users
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '5/minute',  # Strangers can only hit 5 times/min
+        'user': '10/minute', # Logged in users get 10 times/min
+    }
 }
 
 SIMPLE_JWT = {
@@ -177,4 +187,11 @@ SPECTACULAR_SETTINGS = {
     'DESCRIPTION': 'A Context-Aware API that transforms identity data based on privacy scopes.',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
+}
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'unique-snowflake',
+    }
 }

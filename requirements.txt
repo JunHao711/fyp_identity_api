@@ -1,3 +1,5 @@
 psycopg2-binary
 pillow
 djangorestframework-simplejwt
+django-cors-headers
+drf-spectacular

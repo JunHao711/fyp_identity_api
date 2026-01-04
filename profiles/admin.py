@@ -15,3 +15,4 @@ class ProfileAdmin(admin.ModelAdmin):
 @admin.register(AuditLog)
 class AuditLogAdmin(admin.ModelAdmin):
     list_display = ['id','actor','target_profile','context_accessed','status','timestamp']
+

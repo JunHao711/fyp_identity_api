@@ -20,4 +20,13 @@ class ContextMiddleware(MiddlewareMixin):
         # Inject the request object, attach 'context_scope' to the request
         request.context_scope = context_header
 
+        # language context
+        lang_header= request.headers.get('Accept-Language','en').lower()
+
+        # If it contains 'zh' (Chinese), set to 'zh'. Default to 'en'.
+        if 'zh' in lang_header:
+            request.context_lang = 'zh'
+        else:
+            request.context_lang = 'en'
+
         return None  

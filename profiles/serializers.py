@@ -47,17 +47,25 @@ class ProfileSerializer(serializers.ModelSerializer):
 
         # default to public
         scope = getattr(request,'context_scope','public')
+        lang = getattr(request, 'context_lang', 'en')
         names = instance.atomic_names or {}
 
         # Legal context
         if scope == 'legal':
+            if lang == 'zh' and names.get('native_script'):
+                primary_name = names.get('native_script')
+                secondary_name = f"{names.get('family', '')} {names.get('given', '')}"
+            else:
+                primary_name = f"{names.get('family', '')} {names.get('given', '')}"
+                secondary_name = names.get('native_script', '')
+
             return{
                 "id": str(instance.id),
                 "context": "legal",
                 "data": {
                     # Combine fields for the Official Legal Name
-                    "full_legal_name": f"{names.get('family', '')} {names.get('given', '')}".strip(),
-                    "native_script": names.get('native_script', ''),
+                    "full_legal_name": primary_name.strip(),
+                    "alternate_name": secondary_name.strip(), # Useful for UI subtitles
                     "legal_id_last4": names.get('legal_id_last4', '****'),
                     "honorifics": names.get('honorifics', '')
                 }

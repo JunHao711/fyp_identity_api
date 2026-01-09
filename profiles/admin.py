@@ -7,6 +7,9 @@ from .models import Profile, AuditLog
 # hacker
 # iwanthackit123
 
+# globaluser
+# password123
+
 # Register your models here.
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):

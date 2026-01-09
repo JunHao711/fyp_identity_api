@@ -1,11 +1,18 @@
 from django.shortcuts import render
 from rest_framework import generics,permissions
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from .models import Profile, AuditLog
-from .serializers import ProfileSerializer
+from .serializers import ProfileSerializer, RegisterSerializer
 from .permissions import IsContextAllowed
-
+from django.contrib.auth.models import User
 # Create your views here.
+
+class RegisterView(generics.CreateAPIView):
+    queryset = User.objects.all()
+    permission_classes = [AllowAny] # allow strangers to use this 
+    serializer_class = RegisterSerializer
+
 class ProfileView(generics.RetrieveUpdateAPIView):
     '''
     This endpoints handle GET and PUT requests for a user profile

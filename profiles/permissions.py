@@ -19,7 +19,7 @@ class IsContextAllowed(permissions.BasePermission):
             return request.user.is_staff or obj.user == request.user
             
         # SOCIAL Context (Medium Security)
-        if context == ['social', 'professional', 'religious']:
+        if context in ['social', 'professional', 'religious']:
             # Allow any authenticated user (already checked by IsAuthenticated)
             # You could add logic here like: "Only friends can see social"
             return request.user.is_authenticated

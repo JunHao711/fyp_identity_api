@@ -49,11 +49,11 @@ class ProfileDetailView(generics.RetrieveUpdateAPIView):
         # If we reach here, it means Permission Checks passed (Status = SUCCESS)
         # Get the context from the request (injected by middleware)
         context = getattr(request, 'context_scope', 'public')
-
+        target_profile = self.get_object()
         # Write to Audit Log
         # Only log 'sensitive' access (e.g., Legal) to save database space, 
         # OR log everything for full security. Let's log 'legal' requests.
-        if context == 'legal':
+        if request.user != target_profile.user:
             AuditLog.objects.create(
                 actor=request.user,
                 target_profile=self.get_object(),

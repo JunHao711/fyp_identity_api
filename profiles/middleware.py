@@ -6,7 +6,7 @@ class ContextMiddleware(MiddlewareMixin):
     the view processes the request
     '''
 
-    ALLOWED_CONTEXTS = ['legal','social','public']
+    ALLOWED_CONTEXTS = ['legal','social','public','professional','religious']
 
     def process_request(self,request):
         # extract header
@@ -24,9 +24,6 @@ class ContextMiddleware(MiddlewareMixin):
         lang_header= request.headers.get('Accept-Language','en').lower()
 
         # If it contains 'zh' (Chinese), set to 'zh'. Default to 'en'.
-        if 'zh' in lang_header:
-            request.context_lang = 'zh'
-        else:
-            request.context_lang = 'en'
+        request.context_lang = lang_header[:2].lower()
 
         return None  

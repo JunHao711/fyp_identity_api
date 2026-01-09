@@ -1,1 +1,23 @@
-dockerize
+{
+  "given": "Jun Hao",
+  "family": "Lim",
+  "honorifics": "Mr.",
+  
+  "native": {
+    "zh": "林俊豪",            // Chinese
+    "ja": "リム・ジュン・ハオ",  // Japanese (Katakana)
+    "ar": "ليم جون هاو",       // Arabic/Jawi
+    "ko": "임준호"             // Korean
+  },
+  
+  "nickname": "Ah Hao",            // For Social Context
+  "professional_alias": "Dr. J.H. Lim", // For Professional Context
+  "religious_name": "Joseph",      // For Religious Context
+}
+
+{
+  "locale": "zh-SG",           // Singaporean Chinese (implies DD/MM/YYYY)
+  "timezone": "Asia/Singapore",
+  "currency": "SGD",
+  "name_order": "family_first" // Crucial: Renders "Lim Jun Hao", not "Jun Hao Lim"
+}

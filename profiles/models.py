@@ -22,6 +22,10 @@ class Profile(models.Model):
     preferences = models.JSONField(default=dict, blank=True)
     # Media images
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
+    avatar_social = models.ImageField(upload_to='avatars/social/', blank=True, null=True)
+    avatar_professional = models.ImageField(upload_to='avatars/professional/', blank=True, null=True)
+    avatar_legal = models.ImageField(upload_to='avatars/legal/', blank=True, null=True)
+    
     # timestamps for security auditing
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -64,25 +64,36 @@ class ProfileSerializer(serializers.ModelSerializer):
         prefs = instance.preferences or {}
         user = instance.user
 
-        # 1. Define Base Names
-        # Latin Full Name (e.g., "Lim Jun Hao")
+        #
+        selected_avatar = instance.avatar
+
+        if scope == 'social' and instance.avatar_social:
+            selected_avatar = instance.avatar_social
+            
+        elif scope == 'professional' and instance.avatar_professional:
+            selected_avatar = instance.avatar_professional
+            
+        elif scope == 'legal' and instance.avatar_legal:
+            selected_avatar = instance.avatar_legal
+
+        # Define Base Names
         if prefs.get('name_order') == 'family_first':
             latin_full_name = f"{names.get('family', '')} {names.get('given', '')}".strip()
         else:
             latin_full_name = f"{names.get('given', '')} {names.get('family', '')}".strip()
 
-        # Localized Smart Name (e.g., "林俊豪")
+        # Localized Smart Name
         native_dict = names.get('native', {})
         smart_name = latin_full_name
         if isinstance(native_dict, dict) and requested_lang in native_dict:
             smart_name = native_dict[requested_lang]
 
-        # 2. Context Logic (The "Distinct Personality" Update)
+        # Context Logic
         display_name = "Restricted User"
         native_display = None
         email_display = "******"
         
-        # --- A. LEGAL (The "Truth") ---
+        # LEGAL
         # PURPOSE: Verification, Government, Contracts
         # BEHAVIOR: Shows EVERYTHING (Native script, Full Legal Name, Real Email)
         if scope == 'legal':
@@ -90,17 +101,16 @@ class ProfileSerializer(serializers.ModelSerializer):
             native_display = native_dict.get(requested_lang) if isinstance(native_dict, dict) else None
             email_display = user.email 
 
-        # --- B. PROFESSIONAL (The "Brand") ---
+        # PROFESSIONAL
         # PURPOSE: Business, Resume, LinkedIn
         # BEHAVIOR: Polished & International. Hides Native Script. Prefers Alias or Latin.
         elif scope == 'professional':
             # If no alias, fallback to Latin Full Name (Standard Business English)
-            # We intentionally DO NOT use smart_name here to keep it "Corporate"
             display_name = names.get('professional_alias') or latin_full_name
             native_display = None # Clean look, no characters
             email_display = user.email 
 
-        # --- C. SOCIAL (The "Friend") ---
+        # SOCIAL
         # PURPOSE: Chat apps, Forums, Casual
         # BEHAVIOR: Casual. Hides Family Name if possible. Masks Email.
         elif scope == 'social':
@@ -116,11 +126,9 @@ class ProfileSerializer(serializers.ModelSerializer):
                     email_display = f"{name_part[0]}****@{domain}"
                 except:
                     email_display = "******"
-            # Don't hide prefs, Frontend needs them for date formatting!
-            # prefs = instance.preferences 
 
-        # --- D. RELIGIOUS (The "Community") ---
-        # PURPOSE: Church/Temple directory
+        # RELIGIOUS
+        # PURPOSE: Church/Temple
         # BEHAVIOR: Specific Religious Identity.
         elif scope == 'religious':
             rel_name = names.get('religious_name')
@@ -141,6 +149,6 @@ class ProfileSerializer(serializers.ModelSerializer):
                 "honorifics": names.get('honorifics', '')
             },
             "preferences": prefs, # Always return the object
-            "avatar": instance.avatar.url if instance.avatar else None,
+            "avatar": selected_avatar.url if selected_avatar else None,
             "created_at": instance.created_at
         }

@@ -1,3 +1,59 @@
+Core requirement
+1. multi-identity support - One user, multiple names/identities
+2. Context-aware - API returns identity based on context
+3. Context isolation - Same endpoint, different output
+4. Native names - Support non-Latin names
+5. Preference-based ordering - Family/given order
+
+Auth
+1. Authentication - JWT for user login
+2. Ownership protection - users can only edit own profile
+3. context-based permission - ABAC
+4. least privilege - Sensitive data hidden by default
+5. UUID - prevent enumeration
+6. password confirmation - GDPR delete endpoin
+
+Audit
+1. Access logging - Track sensitive profile access
+2. Actor attribution - Who accessed whose data
+3. Context traceability - Why data was accessed
+4. Failed access logging - Record denied attempts X
+5. Tamper-resistant logs - Logs separated from profiles
+
+Privacy
+1. Data minimisation - Return only needed fields
+2. Purpose-aligned access - Context defines visibility X
+3. Right to access - User can export all data
+4. Right to erasure - User can delete account
+5. Access transparency - Users can see access history X
+
+API design
+1. RESTful endpoints - Predictable resource URLs
+2. Header-driven context - Context not in URL
+3. Thin controllers - Views orchestrate only
+4. Separation of concerns - Middleware / permissions / serializers
+5. API documentation - drf-spectacular + Swagger
+6. Error schema consistency -  Structured error responses X
+
+Data model
+1. Flexible name - storage	Support future name types
+2. Context-specific avatars	- Different visual identity	
+3. External profile - linking	GitHub / LinkedIn etc	Add external_profiles X
+4. Identity history	- Track name changes	Add versioned snapshots X
+5. Gender identity - Optional non-binary support X
+
+Operation
+1. Rate limiting - Prevent abuse & scraping X
+  L1	App-level throttling (DRF)	✅ 有
+  L2	Endpoint-specific throttle	❌ 可加
+  L3	Context-aware throttle	❌ 可加
+  L4	Infrastructure (NGINX / API Gateway)	❌ 不需要你做
+2. Environment separation	- Dev vs prod config X
+3. Request tracing - Debug & audit requests X
+4. Health endpoint - Service monitoring X
+5. Deployment readiness - Cloud-deployable X
+
+Atomic_names
 {
   "given": "Jun Hao",
   "family": "Lim",
@@ -15,9 +71,16 @@
   "religious_name": "Joseph",      // For Religious Context
 }
 
+Preferences
 {
   "locale": "zh-SG",           // Singaporean Chinese (implies DD/MM/YYYY)
   "timezone": "Asia/Singapore",
   "currency": "SGD",
   "name_order": "family_first" // Crucial: Renders "Lim Jun Hao", not "Jun Hao Lim"
 }
+
+
+
+
+
+

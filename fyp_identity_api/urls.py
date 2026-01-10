@@ -21,7 +21,7 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView
 )
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
-from profiles.views import RegisterView
+from profiles.views import RegisterView, ExportView, DeleteView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -32,6 +32,9 @@ urlpatterns = [
 
     path('api/schema/', SpectacularAPIView.as_view(),name='schema'),
     path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),  
-    path('api/register/', RegisterView.as_view(), name='register')
+    path('api/register/', RegisterView.as_view(), name='register'),
+    path('api/login/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
 
+    path('api/gdpr/export/', ExportView.as_view(), name='gdpr-export'),
+    path('api/gdpr/delete/', DeleteView.as_view(), name='gdpr-delete'),
 ]

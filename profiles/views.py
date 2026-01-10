@@ -1,11 +1,14 @@
 from django.shortcuts import render
+from rest_framework import status
 from rest_framework import generics,permissions
+from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from .models import Profile, AuditLog
 from .serializers import ProfileSerializer, RegisterSerializer
 from .permissions import IsContextAllowed
 from django.contrib.auth.models import User
+from django.contrib.auth import authenticate
 # Create your views here.
 
 class RegisterView(generics.CreateAPIView):
@@ -62,3 +65,77 @@ class ProfileDetailView(generics.RetrieveUpdateAPIView):
             )
             
         return response
+    
+class ExportView(APIView):
+    """
+    Aggregates all data 
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self,request):
+        user = request.user
+        profile = user.profile
+
+        access_logs = AuditLog.objects.filter(target_profile=profile).values(
+            'actor__username', 'context_accessed', 'status', 'timestamp'
+        ).order_by('-timestamp')[:50]
+
+        export_data = {
+            "metadata": {
+                "export_date": "2026-01-09", # You could use datetime.now() here
+                "request_id": str(request.auth), # The token ID used
+                "compliance": "GDPR Article 20"
+            },
+            "account": {
+                "username": user.username,
+                "email": user.email,
+                "date_joined": user.date_joined,
+                "last_login": user.last_login
+            },
+            "identity_profile": {
+                "atomic_names": profile.atomic_names,
+                "preferences": profile.preferences,
+                "avatar_url": request.build_absolute_uri(profile.avatar.url) if profile.avatar else None
+            },
+            "access_history": list(access_logs)
+        }
+        
+        return Response(export_data)
+    
+class DeleteView(APIView):
+    """
+    GDPR Right to Erasure
+    Requires Password Confirmation to prevent accidents/hacks.
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def delete(self, request):
+        user = request.user
+        
+        # Password Confirmation
+        # We expect a JSON body: { "password": "my_secret_password" }
+        password = request.data.get("password")
+        
+        if not password:
+            return Response(
+                {"error": "Security Requirement: Password confirmation is required to delete this account."}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Verify the password matches the logged-in user
+        if not user.check_password(password):
+            return Response(
+                {"error": "Security Alert: Invalid password. Account deletion stopped."}, 
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        # LOGGING
+        print(f"GDPR PURGE: User {user.username} has requested permanent deletion.")
+
+        # EXECUTE DELETION
+        user.delete()
+        
+        return Response(
+            {"message": "Account permanently deleted in compliance with GDPR Right to Erasure."}, 
+            status=status.HTTP_204_NO_CONTENT
+        )

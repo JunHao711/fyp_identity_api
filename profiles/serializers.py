@@ -2,12 +2,13 @@ from rest_framework import serializers
 from .models import Profile
 from django.contrib.auth.models import User
 
+# register
 class RegisterSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['username', 'password']
 
-    password = serializers.CharField(write_only=True)
+    password = serializers.CharField(write_only=True) # true for prevent password return to frontend
 
     def create(self, validated_data):
         # Create the Auth User
@@ -26,7 +27,7 @@ class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = Profile
         fields = [
-            'id', 'user_id', 'atomic_names', 'preferences', 'avatar', 'updated_at'
+            'id', 'user_id', 'atomic_names', 'preferences', 'avatar', 'avatar_social', 'avatar_professional', 'avatar_legal','updated_at'
         ]
         read_only_fields = [
             'id','user_id','updated_at'
@@ -55,14 +56,15 @@ class ProfileSerializer(serializers.ModelSerializer):
         return value
     
     def to_representation(self, instance):
-        request = self.context.get('request')
-        scope = getattr(request, 'context_scope', 'public')
+        request = self.context.get('request') # get request
+        user = getattr(request, 'user', None) # who from request
+        # user = instance.user
+        scope = getattr(request, 'context_scope', 'public') # what context from request
         
         # Get Inputs 
         requested_lang = getattr(request, 'context_lang', 'en')
         names = instance.atomic_names or {}
         prefs = instance.preferences or {}
-        user = instance.user
 
         #
         selected_avatar = instance.avatar
@@ -75,6 +77,12 @@ class ProfileSerializer(serializers.ModelSerializer):
             
         elif scope == 'legal' and instance.avatar_legal:
             selected_avatar = instance.avatar_legal
+
+
+        # check if the person asking is the Owner OR an admin
+        is_owner = (user == instance.user) or (user and user.is_staff)
+
+        raw_atomic_names = names if is_owner else None
 
         # Define Base Names
         if prefs.get('name_order') == 'family_first':
@@ -143,6 +151,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             "username": user.username,
             "email": email_display,
             "context_type": scope,
+            "atomic_names": raw_atomic_names,
             "identity": {
                 "full_name": display_name,
                 "native_name": native_display, # Only visible in Legal

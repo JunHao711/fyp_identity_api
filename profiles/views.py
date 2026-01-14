@@ -9,13 +9,16 @@ from .serializers import ProfileSerializer, RegisterSerializer
 from .permissions import IsContextAllowed
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
+import datetime
 # Create your views here.
+
 
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     permission_classes = [AllowAny] # allow strangers to use this 
     serializer_class = RegisterSerializer
 
+# /me
 class ProfileView(generics.RetrieveUpdateAPIView):
     '''
     This endpoints handle GET and PUT requests for a user profile
@@ -33,6 +36,8 @@ class ProfileView(generics.RetrieveUpdateAPIView):
         '''
         return Profile.objects.get(user=self.request.user)
 
+
+# 
 class ProfileDetailView(generics.RetrieveUpdateAPIView):
     '''
     View any profile by id (e.g., /api/profiles/<uuid>/)
@@ -52,10 +57,10 @@ class ProfileDetailView(generics.RetrieveUpdateAPIView):
         # If we reach here, it means Permission Checks passed (Status = SUCCESS)
         # Get the context from the request (injected by middleware)
         context = getattr(request, 'context_scope', 'public')
+
         target_profile = self.get_object()
         # Write to Audit Log
         # Only log 'sensitive' access (e.g., Legal) to save database space, 
-        # OR log everything for full security. Let's log 'legal' requests.
         if request.user != target_profile.user:
             AuditLog.objects.create(
                 actor=request.user,
@@ -72,6 +77,7 @@ class ExportView(APIView):
     """
     permission_classes = [permissions.IsAuthenticated]
 
+
     def get(self,request):
         user = request.user
         profile = user.profile
@@ -82,7 +88,7 @@ class ExportView(APIView):
 
         export_data = {
             "metadata": {
-                "export_date": "2026-01-09", # You could use datetime.now() here
+                "export_date": datetime.now(), # You could use datetime.now() here
                 "request_id": str(request.auth), # The token ID used
                 "compliance": "GDPR Article 20"
             },

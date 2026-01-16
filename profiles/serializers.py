@@ -1,6 +1,12 @@
 from rest_framework import serializers
-from .models import Profile
+from .models import Profile, ExternalLink
 from django.contrib.auth.models import User
+from django.db import models
+
+class ExternalLinkSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ExternalLink
+        fields = ['provider', 'url', 'label']
 
 # register
 class RegisterSerializer(serializers.ModelSerializer):
@@ -24,22 +30,93 @@ class RegisterSerializer(serializers.ModelSerializer):
         return user
     
 class ProfileSerializer(serializers.ModelSerializer):
+    avatar_url = serializers.SerializerMethodField()
+    links = serializers.SerializerMethodField()
+    gender_info = serializers.SerializerMethodField()
+    change_reason = serializers.CharField(write_only=True, required=False)
+
     class Meta:
         model = Profile
         fields = [
-            'id', 'user_id', 'atomic_names', 'preferences', 'avatar', 'avatar_social', 'avatar_professional', 'avatar_legal','updated_at'
+            'id', 
+            'user_id', 
+            'atomic_names', 
+            'preferences',
+            'links', 
+            'gender_info',
+            'avatar_url',
+            'updated_at',
+            'change_reason'
         ]
         read_only_fields = [
             'id','user_id','updated_at'
         ]
     
+    def update(self,instance,validated_data):
+        # extract change_reason
+        reason = validated_data.pop('change_reason', None)
+    
+        if reason:
+            instance._change_reason = reason
+            
+        return super().update(instance, validated_data)
+        
+    def get_links(self, instance):
+        request = self.context.get('request')
+        scope = getattr(request, 'context_scope', 'public')
+        
+        # 逻辑：只显示符合当前 Context 的链接 + Public 的链接
+        # 比如：Social Context 可以看到 Social 链接 + Public 链接
+        links = instance.links.filter(
+            models.Q(context_type=scope) | models.Q(context_type='public')
+        )
+        return ExternalLinkSerializer(links, many=True).data
+    
+    def get_gender_info(self, instance):
+        request = self.context.get('request')
+        scope = getattr(request, 'context_scope', 'public')
+        user = getattr(request, 'user', None)
+        is_owner = (user == instance.user)
+
+        # 隐私逻辑
+        # 1. 如果是 Owner，永远可见
+        # 2. 如果是 Legal/Social，且用户允许公开，可见
+        # 3. 如果是 Professional，可能用户想隐藏性别（防止职场歧视）- 这取决于你的业务逻辑
+        
+        # 这里写一个简单的逻辑：
+        # 如果是 Owner 或者 scope不是 'public' (即 social/legal/prof)，显示
+        # 可以在 preferences 里加一个开关来控制更细的粒度
+        if is_owner or scope != 'public' or instance.show_gender_publicly:
+            return {
+                "identity": instance.gender_identity
+            }
+        return None # Public 且没开启公开时，隐藏
+
+    def get_avatar_url(self,instance):
+        '''
+        get correct avatar from Useravatar
+
+        '''
+        request = self.context.get('request')
+        scope = getattr(request,'context_scope','public') # get current context
+
+        # try to matching context
+        avatar_obj = instance.avatars.filter(context_type=scope).first()
+        
+        # if not found, go to default
+        if not avatar_obj:
+            avatar_obj = instance.avatars.filter(context_type='default').first()
+        
+        # if not found, return None
+        if avatar_obj and avatar_obj.image:
+            return request.build_absolute_uri(avatar_obj.image.url)
+        
+        return None
+    
     def validate_atomic_names(self,value):
         '''
         Check that the JSON data has at least the minimum required fields
         dont want to save empty dict or random keys
-
-        :param self: Description
-        :param value: Description
         '''
 
         # check if it is a dictionary 
@@ -56,6 +133,8 @@ class ProfileSerializer(serializers.ModelSerializer):
         return value
     
     def to_representation(self, instance):
+        data = super().to_representation(instance) # get super data (include avatar_url )
+        
         request = self.context.get('request') # get request
         user = getattr(request, 'user', None) # who from request
         # user = instance.user
@@ -66,18 +145,9 @@ class ProfileSerializer(serializers.ModelSerializer):
         names = instance.atomic_names or {}
         prefs = instance.preferences or {}
 
-        #
-        selected_avatar = instance.avatar
-
-        if scope == 'social' and instance.avatar_social:
-            selected_avatar = instance.avatar_social
-            
-        elif scope == 'professional' and instance.avatar_professional:
-            selected_avatar = instance.avatar_professional
-            
-        elif scope == 'legal' and instance.avatar_legal:
-            selected_avatar = instance.avatar_legal
-
+        avatar_url = data.get('avatar_url')
+        links_data = data.get('links')
+        gender_data = data.get('gender_info')
 
         # check if the person asking is the Owner OR an admin
         is_owner = (user == instance.user) or (user and user.is_staff)
@@ -157,7 +227,10 @@ class ProfileSerializer(serializers.ModelSerializer):
                 "native_name": native_display, # Only visible in Legal
                 "honorifics": names.get('honorifics', '')
             },
+            "gender_info": gender_data,  
+            "links": links_data,       
             "preferences": prefs, # Always return the object
-            "avatar": selected_avatar.url if selected_avatar else None,
+            "avatar": avatar_url,
             "created_at": instance.created_at
         }
+    

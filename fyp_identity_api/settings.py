@@ -12,6 +12,11 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 
 from pathlib import Path
 from datetime import timedelta
+from dotenv import load_dotenv
+import os
+
+# Load the .env file
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,13 +26,20 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-j2r*5!ppz5t!0#yjb$h8%@mu%=&tyl@!)aoa0_r#qa#=i9#iue'
+# SECRET_KEY = 'django-insecure-j2r*5!ppz5t!0#yjb$h8%@mu%=&tyl@!)aoa0_r#qa#=i9#iue'
+SECRET_KEY = os.getenv('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# DEBUG = True
+DEBUG = os.getenv('DEBUG') == 'True'
 
-ALLOWED_HOSTS = []
+# ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
+STATIC_URL = 'static/'
 
+# ADD THESE TWO LINES:
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # Application definition
 
@@ -76,8 +88,10 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_THROTTLE_RATES': {
         'anon': '5/minute',  # Strangers can only hit 5 times/min
-        'user': '10/minute', # Logged in users get 10 times/min
-    }
+        'user': '100/minute', # Logged in users get 10 times/min
+    },
+
+    'EXCEPTION_HANDLER': 'profiles.exception_handler.custom_exception_handler',
 }
 
 SIMPLE_JWT = {
@@ -112,11 +126,11 @@ WSGI_APPLICATION = 'fyp_identity_api.wsgi.application'
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": "profile_api_db",
-        "USER":"postgres",
-        "PASSWORD":"12345678",
-        "HOST":"localhost",
-        "PORT":"5432"
+        "NAME": os.getenv("DB_NAME"),
+        "USER": os.getenv("DB_USER"),
+        "PASSWORD": os.getenv("DB_PASSWORD"),
+        "HOST": os.getenv("DB_HOST"),
+        "PORT": os.getenv("DB_PORT"),
     }
 }
 

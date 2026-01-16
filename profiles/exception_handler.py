@@ -1,6 +1,7 @@
 from rest_framework.views import exception_handler
 from rest_framework.response import Response
 from datetime import datetime
+from .models import AuditLog, Profile
 
 def custom_exception_handler(exc, context):
     # Call DRF's default exception handler first to get the standard response
@@ -10,6 +11,26 @@ def custom_exception_handler(exc, context):
     # We let Django handle 500s normally (or you can catch them here too)
     
     if response is not None:
+
+        request = context.get('request')
+        view = context.get('view')
+
+        # records only when 403 and authenticated user
+        if response.status_code == 403 and request.user.is_authenticated:
+            target_id = view.kwargs.get('id') or view.kwargs.get('pk')
+            target_profile = None
+
+            if target_id:
+                target_profile = Profile.objects.filter(id=target_id).first()
+            
+            context_scope = getattr(request,'context_scope','unknown')
+
+            AuditLog.objects.create(
+                actor=request.user,
+                target_profile=target_profile,
+                context_accessed = context_scope,
+                status='DENIED'
+            )
         
         # Create our custom structure
         custom_data = {

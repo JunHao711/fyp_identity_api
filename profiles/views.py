@@ -48,28 +48,33 @@ class ProfileDetailView(generics.RetrieveUpdateAPIView):
         permissions.IsAuthenticated,
         IsContextAllowed
         ]
-    lookup_field = 'id'
+    lookup_field = 'id'    
 
     def retrieve(self, request, *args, **kwargs):
         # standard logic first
-        response = super().retrieve(request, *args, **kwargs)
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
 
-        # If we reach here, it means Permission Checks passed (Status = SUCCESS)
-        # Get the context from the request (injected by middleware)
-        context = getattr(request, 'context_scope', 'public')
+        # Audit logging
+        self._log_access(request, instance)
 
-        target_profile = self.get_object()
-        # Write to Audit Log
-        # Only log 'sensitive' access (e.g., Legal) to save database space, 
+        return Response(serializer.data)
+    
+    def _log_access(self, request, target_profile):
+        """
+        handle audit logging
+        """
+        # records only visitor is not owner
         if request.user != target_profile.user:
+            context = getattr(request,'context_scope','public')
+
             AuditLog.objects.create(
                 actor=request.user,
-                target_profile=self.get_object(),
+                target_profile=target_profile,
                 context_accessed=context,
-                status="SUCCESS"
+                status='SUCCESS'
             )
-            
-        return response
+
     
 class ExportView(APIView):
     """

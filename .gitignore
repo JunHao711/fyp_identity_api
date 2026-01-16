@@ -15,3 +15,5 @@ env/
 
 # 4. Media files (User uploads should not be in git)
 media/
+
+identity-frontend/

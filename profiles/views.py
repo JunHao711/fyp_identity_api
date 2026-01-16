@@ -29,6 +29,8 @@ class ProfileView(generics.RetrieveUpdateAPIView):
     permission_classes = [
         permissions.IsAuthenticated,
         ]
+    
+    throttle_scope = 'sensitive_read'
 
     def get_object(self):
         '''

@@ -84,14 +84,24 @@ REST_FRAMEWORK = {
 
     'DEFAULT_THROTTLE_CLASSES': [
         'rest_framework.throttling.AnonRateThrottle', # For strangers
-        'rest_framework.throttling.UserRateThrottle'  # For logged-in users
+        'rest_framework.throttling.UserRateThrottle',  # For logged-in users
+        'rest_framework.throttling.ScopedRateThrottle',
+        'profiles.throttles.ContextAwareThrottle',
     ],
     'DEFAULT_THROTTLE_RATES': {
         'anon': '5/minute',  # Strangers can only hit 5 times/min
         'user': '100/minute', # Logged in users get 10 times/min
+        'auth': '5/minute',
+        'sensitive_read': '20/minute', # sensitive read
+        'standard_read': '100/minute', # normal read
+        'context_legal': '5/minute',   
+        'context_social': '50/minute', 
+        'context_public': '200/minute',
     },
 
     'EXCEPTION_HANDLER': 'profiles.exception_handler.custom_exception_handler',
+
+    'NUM_PROXIES': None,
 }
 
 SIMPLE_JWT = {
@@ -206,7 +216,11 @@ SPECTACULAR_SETTINGS = {
 
 CACHES = {
     'default': {
+        # "BACKEND": "django_redis.cache.RedisCache",
+        # "LOCATION": "redis://127.0.0.1:6379/1", # change redis address
+        # "OPTIONS": {
+        #     "CLIENT_CLASS": "django_redis.client.DefaultClient",
+        # }
         'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'unique-snowflake',
     }
 }

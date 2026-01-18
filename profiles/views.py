@@ -5,7 +5,7 @@ from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from .models import Profile, AuditLog
-from .serializers import ProfileSerializer, RegisterSerializer
+from .serializers import ProfileSerializer, RegisterSerializer, AuditLogSerializer
 from .permissions import IsContextAllowed
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
@@ -152,3 +152,22 @@ class DeleteView(APIView):
             {"message": "Account permanently deleted in compliance with GDPR Right to Erasure."}, 
             status=status.HTTP_204_NO_CONTENT
         )
+    
+# views.py 底部
+
+class AccessHistoryView(generics.ListAPIView):
+    """
+    Task 5: Access Transparency
+    允许用户查看"谁访问了我的资料"的历史记录。
+    """
+    serializer_class = AuditLogSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    
+    # 加上限流，防止用户疯狂刷日志
+    throttle_scope = 'standard_read'
+
+    def get_queryset(self):
+        # 核心逻辑：只查 target_profile 是我自己的日志
+        # order_by('-timestamp') 保证最新的在最前面
+        return AuditLog.objects.filter(target_profile=self.request.user.profile).order_by('-timestamp')
+

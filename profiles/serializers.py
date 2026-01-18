@@ -1,7 +1,16 @@
 from rest_framework import serializers
-from .models import Profile, ExternalLink
+from .models import Profile, ExternalLink, AuditLog
 from django.contrib.auth.models import User
 from django.db import models
+
+# serializers.py 底部
+
+class AuditLogSerializer(serializers.ModelSerializer):
+    actor_username = serializers.ReadOnlyField(source='actor.username')
+    
+    class Meta:
+        model = AuditLog
+        fields = ['id', 'actor_username', 'context_accessed', 'status', 'timestamp']
 
 class ExternalLinkSerializer(serializers.ModelSerializer):
     class Meta:

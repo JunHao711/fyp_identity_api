@@ -3,6 +3,7 @@
 # 1. Security (NEVER commit these)
 .env
 .DS_Store
+notes.txt
 
 # 2. Python compiled files
 __pycache__/
@@ -17,3 +18,4 @@ env/
 media/
 
 identity-frontend/
+

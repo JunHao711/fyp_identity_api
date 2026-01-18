@@ -22,8 +22,11 @@ from rest_framework_simplejwt.views import (
 )
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from profiles.views import RegisterView, ExportView, DeleteView
-
+from django.conf import settings
+from django.conf.urls.static import static
+from django.views.generic import RedirectView
 urlpatterns = [
+    path('', RedirectView.as_view(url='/api/docs/', permanent=False)),
     path('admin/', admin.site.urls),
     path('api/profiles/', include('profiles.urls')),
 
@@ -38,3 +41,6 @@ urlpatterns = [
     path('api/gdpr/export/', ExportView.as_view(), name='gdpr-export'),
     path('api/gdpr/delete/', DeleteView.as_view(), name='gdpr-delete'),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

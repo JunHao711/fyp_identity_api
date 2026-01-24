@@ -38,7 +38,6 @@ class ProfileView(generics.RetrieveUpdateAPIView):
         '''
         return Profile.objects.get(user=self.request.user)
 
-
 # 
 class ProfileDetailView(generics.RetrieveUpdateAPIView):
     '''
@@ -89,6 +88,14 @@ class ExportView(APIView):
         user = request.user
         profile = user.profile
 
+        avatar_list = []
+        for a in profile.avatars.all():
+            if a.image:
+                avatar_list.append({
+                    "context": a.context_type,
+                    "url": request.build_absolute_uri(a.image.url)
+                })
+
         access_logs = AuditLog.objects.filter(target_profile=profile).values(
             'actor__username', 'context_accessed', 'status', 'timestamp'
         ).order_by('-timestamp')[:50]
@@ -108,7 +115,7 @@ class ExportView(APIView):
             "identity_profile": {
                 "atomic_names": profile.atomic_names,
                 "preferences": profile.preferences,
-                "avatar_url": request.build_absolute_uri(profile.avatar.url) if profile.avatar else None
+                "avatars": avatar_list
             },
             "access_history": list(access_logs)
         }
@@ -153,21 +160,14 @@ class DeleteView(APIView):
             status=status.HTTP_204_NO_CONTENT
         )
     
-# views.py 底部
-
 class AccessHistoryView(generics.ListAPIView):
     """
-    Task 5: Access Transparency
-    允许用户查看"谁访问了我的资料"的历史记录。
+    Allow users to view the history of "who accessed my profile".
     """
     serializer_class = AuditLogSerializer
     permission_classes = [permissions.IsAuthenticated]
-    
-    # 加上限流，防止用户疯狂刷日志
     throttle_scope = 'standard_read'
 
     def get_queryset(self):
-        # 核心逻辑：只查 target_profile 是我自己的日志
-        # order_by('-timestamp') 保证最新的在最前面
         return AuditLog.objects.filter(target_profile=self.request.user.profile).order_by('-timestamp')
 

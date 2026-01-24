@@ -11,7 +11,7 @@ from django.utils.html import mark_safe
 # password123
 
 # Register your models here.
-class UserAvatar(admin.TabularInline):
+class UserAvatarIniline(admin.TabularInline):
     model = UserAvatar
     extra = 0
     # fields = ['context_type','image']
@@ -35,7 +35,7 @@ class IdentitySnapshot(admin.TabularInline):
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
     list_display = ['user','id','created_at']
-    inlines = [UserAvatar,ExternalLink,IdentitySnapshot]
+    inlines = [UserAvatarIniline,ExternalLink,IdentitySnapshot]
 
     fieldsets = (
         (None, {'fields': ('user', 'atomic_names', 'preferences')}),

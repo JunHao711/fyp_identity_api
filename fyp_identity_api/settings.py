@@ -224,3 +224,5 @@ CACHES = {
         'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
     }
 }
+
+ALLOWED_LEGAL_IPS = ['127.0.0.1', '::1', 'testserver']

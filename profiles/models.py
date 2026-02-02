@@ -30,6 +30,8 @@ class Profile(models.Model):
     atomic_names = models.JSONField(default=dict, blank=True)
     # Stores user settings like "preferred_locale" or "show_nickname_to_public"
     preferences = models.JSONField(default=dict, blank=True)
+    # national id
+    nric = models.CharField(max_length=20, blank=True, help_text="National ID / Passport No.")
     # use for identify gender
     gender_identity = models.CharField(max_length=100, blank=True, help_text="e.g. Non-binary, Female, Male, Agender")
     show_gender_publicly = models.BooleanField(default=False)

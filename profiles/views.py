@@ -9,19 +9,22 @@ from .serializers import ProfileSerializer, RegisterSerializer, AuditLogSerializ
 from .permissions import IsContextAllowed
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
-import datetime
+from datetime import datetime
+from rest_framework import filters
 # Create your views here.
 
-
 class RegisterView(generics.CreateAPIView):
+    '''
+    Handles new user registrations
+    AllowAny for unauthenticated access so new users can create an account 
+    '''
     queryset = User.objects.all()
     permission_classes = [AllowAny] # allow strangers to use this 
     serializer_class = RegisterSerializer
 
-# /me
 class ProfileView(generics.RetrieveUpdateAPIView):
     '''
-    This endpoints handle GET and PUT requests for a user profile
+    This endpoints handle GET and PUT requests for own user profile
     it automatically uses your 'ContextAware' serializer
     '''
     serializer_class = ProfileSerializer
@@ -30,18 +33,24 @@ class ProfileView(generics.RetrieveUpdateAPIView):
         permissions.IsAuthenticated,
         ]
     
-    throttle_scope = 'sensitive_read'
-
     def get_object(self):
         '''
         ensure a user can only get their own profile
         '''
         return Profile.objects.get(user=self.request.user)
+    
+    def finalize_response(self, request, response, *args, **kwargs):
+        '''
+        Injects 'Vary' header to support context-aware identity caching
+        '''
+        response = super().finalize_response(request, response, *args, **kwargs)
+        response['Vary'] = 'X-Context-Identity'
+        return response
 
-# 
 class ProfileDetailView(generics.RetrieveUpdateAPIView):
     '''
     View any profile by id (e.g., /api/profiles/<uuid>/)
+    Includes an internal audit trigger to log cross-user profile access.
     '''
     queryset = Profile.objects.all()
     serializer_class = ProfileSerializer
@@ -76,7 +85,23 @@ class ProfileDetailView(generics.RetrieveUpdateAPIView):
                 status='SUCCESS'
             )
 
+class ProfileSearchView(generics.ListAPIView):
+    '''
+    Allow users to search for other users by their username.
+    URL: /api/profiles/search/?search=junhao
+    '''
+    serializer_class = ProfileSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    queryset = Profile.objects.all()
     
+    filter_backends = [filters.SearchFilter]
+    # Allow to search for username and email
+    search_fields = ['user__username'] 
+
+    def get_queryset(self):
+        # exclude current user
+        return Profile.objects.exclude(user=self.request.user)
+
 class ExportView(APIView):
     """
     Aggregates all data 

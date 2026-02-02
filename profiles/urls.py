@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import ProfileView, ProfileDetailView, AccessHistoryView
+from .views import ProfileView,RegisterView, ExportView, DeleteView, ProfileDetailView,ProfileSearchView, AccessHistoryView
 
 urlpatterns = [
     # The "Context" magic happens in the Headers, not the URL
@@ -7,5 +7,12 @@ urlpatterns = [
     # route to look up others by ID
     path('<uuid:id>/', ProfileDetailView.as_view(), name='profile-detail'),
     # history of who access my profile
-    path('me/history/', AccessHistoryView.as_view(), name='access-history')
+    path('me/history/', AccessHistoryView.as_view(), name='access-history'),
+    # search for other profile
+    path('search/', ProfileSearchView.as_view(), name='profile-search'),
+
+    path('export/', ExportView.as_view(), name='gdpr-export'),
+    path('delete/', DeleteView.as_view(), name='gdpr-delete'),
+    path('register/', RegisterView.as_view(), name='register'),
+
 ]

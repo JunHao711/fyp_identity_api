@@ -11,6 +11,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
 from datetime import datetime
 from rest_framework import filters
+from django.db import transaction
 # Create your views here.
 
 class RegisterView(generics.CreateAPIView):
@@ -21,6 +22,13 @@ class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     permission_classes = [AllowAny] # allow strangers to use this 
     serializer_class = RegisterSerializer
+
+    def perform_create(self, serializer):
+        try:
+            with transaction.atomic():
+                user = serializer.save()
+        except Exception as e:
+            raise e
 
 class ProfileView(generics.RetrieveUpdateAPIView):
     '''

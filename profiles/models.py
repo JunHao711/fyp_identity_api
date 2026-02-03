@@ -38,6 +38,8 @@ class Profile(models.Model):
     # timestamps for security auditing
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    # check if complete onboarding process
+    is_onboarded = models.BooleanField(default=False)
 
     def __str__(self):
         return f"Profile: {self.user.username} ({self.id})"

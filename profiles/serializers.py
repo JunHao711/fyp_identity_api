@@ -2,7 +2,7 @@ from rest_framework import serializers
 from .models import Profile, ExternalLink, AuditLog
 from django.contrib.auth.models import User
 from django.db import models
-
+from django.db import transaction
 
 # Audit log 
 class AuditLogSerializer(serializers.ModelSerializer):
@@ -29,18 +29,22 @@ class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True) # true for prevent password return to frontend
 
     def create(self, validated_data):
-        # Create the Auth User
-        user = User.objects.create_user(
-            username=validated_data['username'],
-            password=validated_data['password'],
-            email=validated_data['email']
-        )
+        try:
+            with transaction.atomic():
+                # Create the Auth User
+                user = User.objects.create_user(
+                    username=validated_data['username'],
+                    password=validated_data['password'],
+                    email=validated_data['email']
+                )
         
-        # Create the Profile automatically
-        # We start with empty JSON. The user will PUT data later.
-        Profile.objects.create(user=user, atomic_names={})
+                # Create the Profile automatically
+                # We start with empty JSON. The user will PUT data later.
+                Profile.objects.create(user=user, atomic_names={})
         
-        return user
+                return user
+        except Exception as e:
+            raise e
 
 # Core profile
 class ProfileSerializer(serializers.ModelSerializer):
@@ -68,10 +72,15 @@ class ProfileSerializer(serializers.ModelSerializer):
             'avatar_url',
             'updated_at',
             'change_reason',
-            'avatar', 'avatar_social', 'avatar_professional', 'avatar_legal','avatar_religious'
+            'is_onboarded',
+            'avatar', 
+            'avatar_social', 
+            'avatar_professional', 
+            'avatar_legal',
+            'avatar_religious'
         ]
         read_only_fields = [
-            'id','user_id','updated_at'
+            'id','user_id','updated_at','is_onboarded'
         ]
     
     def update(self,instance,validated_data):
@@ -128,6 +137,9 @@ class ProfileSerializer(serializers.ModelSerializer):
     
         if reason:
             instance._change_reason = reason
+
+        if not instance.is_onboarded:
+            instance.is_onboarded = True
             
         instance = super().update(instance, validated_data)
 
@@ -323,6 +335,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             "username": user.username,
             "email": email_display,
             "context_type": scope,
+            "is_onboarded": instance.is_onboarded,
             "atomic_names": raw_atomic_names,
             "identity": {
                 "full_name": display_name,

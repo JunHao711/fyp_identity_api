@@ -28,18 +28,17 @@ from django.views.generic import RedirectView
 urlpatterns = [
     path('', RedirectView.as_view(url='/api/docs/', permanent=False)),
     path('admin/', admin.site.urls),
-    path('api/profiles/', include('profiles.urls')),
+    # connect to profile urls.py
+    path('api/profiles/', include('profiles.urls')), 
 
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),  
 
     path('api/schema/', SpectacularAPIView.as_view(),name='schema'),
     path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),  
-    path('api/register/', RegisterView.as_view(), name='register'),
     path('api/login/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    
 
-    path('api/gdpr/export/', ExportView.as_view(), name='gdpr-export'),
-    path('api/gdpr/delete/', DeleteView.as_view(), name='gdpr-delete'),
 ]
 
 if settings.DEBUG:

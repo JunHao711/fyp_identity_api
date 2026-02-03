@@ -34,11 +34,11 @@ class IdentitySnapshot(admin.TabularInline):
 
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
-    list_display = ['user','id','created_at']
+    list_display = ['user','id','created_at','is_onboarded']
     inlines = [UserAvatarIniline,ExternalLink,IdentitySnapshot]
 
     fieldsets = (
-        (None, {'fields': ('user', 'atomic_names', 'preferences')}),
+        (None, {'fields': ('user', 'is_onboarded','atomic_names', 'preferences')}),
         ('Gender Identity', {'fields': ('gender_identity', 'show_gender_publicly')}),
     )
 

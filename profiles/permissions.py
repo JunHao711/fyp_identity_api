@@ -17,7 +17,7 @@ class IsContextAllowed(permissions.BasePermission):
         # get all data from middleware
         user = request.user
         target_profile = obj
-        context = getattr(request,'context_scope','public')
+        context = getattr(request, 'context_scope', None) or request.headers.get('X-Context-Identity', 'public')
 
         # Owner always has full access to their own data
         if user == target_profile.user:
@@ -39,14 +39,16 @@ class IsContextAllowed(permissions.BasePermission):
 
             if not is_secure_network:
                 logger.warning(f"ABAC Blocked: Admin {user.username} tried to access legal context from unauthorized IP: {client_ip}")
-                
-            return is_secure_network
+                return False
+            
+            return True
             
         # Professional Context (Medium Security)
         # Rule: It must be Authenticated
-        if context in ['professional', 'social']:
+        if context in ['professional', 'social','religious']:
             return user and user.is_authenticated
+        
+        if context == 'public':
+            return True
 
-        # PUBLIC Context (Low Security)
-        # Always allow (the Serializer effectively hides data anyway)
-        return True
+        return False

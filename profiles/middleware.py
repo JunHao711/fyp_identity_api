@@ -4,35 +4,52 @@ from .models import ContextRule
 
 class ContextMiddleware(MiddlewareMixin):
     '''
-    Interceptor to fetch the header before the view processes the request.
+    Interceptor to fetch the header before the API view processes the request.
     '''
 
     def get_allowed_contexts(self):
         """
-        Fetches active contexts from Redis/Memory Cache. 
+        Fetches active contexts from Redis Cache using O(1) sets.
         """
         allowed = cache.get('active_api_contexts')
         if allowed is None:
-            # Pluck only the 'name' column as a flat list for active rules
-            allowed = list(ContextRule.objects.filter(is_active=True).values_list('name', flat=True))
-            # Cache it for 1 hour (3600 seconds)
+            # Query the DB, but cast to a SET for O(1) lookup performance
+            allowed_qs = ContextRule.objects.filter(is_active=True).values_list('name', flat=True)
+            allowed = set(allowed_qs)
+            
+            # DEFENSE IN DEPTH: Force 'public' to ALWAYS exist in the valid set.
+            # Prevents catastrophic failure if an admin deletes the public rule.
+            allowed.add('public')
+            
             cache.set('active_api_contexts', allowed, 3600)
+            
         return allowed
 
     def process_request(self, request):
-        # extract header
+        # OPTIMIZATION: Don't hit Redis or execute logic for static/media/admin routes
+        if not request.path.startswith('/api/'):
+            return None
+
+        # Extract header
         context_header = request.headers.get('X-Context-Identity', 'public').lower()   
 
-        # dynamic DB Validatio. If the user sends a wrong or deactivated context, force it to 'public'
+        # Dynamic DB Validation.
         active_contexts = self.get_allowed_contexts()
         if context_header not in active_contexts:
             context_header = 'public'   
 
-        # inject the request object
+        # Inject the validated context scope into the request object
         request.context_scope = context_header
 
-        # language context
-        lang_header = request.headers.get('Accept-Language', 'en').lower()
-        request.context_lang = lang_header[:2].lower()
+        # Robust language context parsing
+        raw_lang = request.headers.get('Accept-Language', 'en')
+        # Handle complex headers like "zh-TW,zh;q=0.9,en-US;q=0.8" -> take the first block
+        primary_lang = raw_lang.split(',')[0].strip().lower()
+        
+        # Ensure it has at least 2 chars, otherwise default to 'en'
+        if len(primary_lang) >= 2 and primary_lang[:2].isalpha():
+            request.context_lang = primary_lang[:2]
+        else:
+            request.context_lang = 'en'
 
         return None

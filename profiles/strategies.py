@@ -58,17 +58,16 @@ class BaseProfileStrategy:
             "username": self.user.username,
             "email": email_display,
             "context_type": getattr(self.request, 'context_scope', 'public'),
-            "is_onboarded": self.instance.is_onboarded,
             "atomic_names": self.names if self.is_owner else None,
             "identity": {
                 "full_name": display_name,
                 "native_name": native_display,
-                "honorifics": self.names.get('honorifics', ''),
+                "honorifics": self.names.get('honorifics', '') if self.is_owner else "",
                 "nric": nric_display
             },
             "gender_info": self.base_data.get('gender_info'),
             "links": self.base_data.get('links'),
-            "preferences": returned_prefs,
+            "preferences": returned_prefs if self.is_owner else {},
             "avatar": self.base_data.get('avatar_url'),
             "created_at": self.instance.created_at
         }
@@ -85,6 +84,10 @@ class LegalStrategy(BaseProfileStrategy):
     Verification, Government, Contracts. Shows EVERYTHING.
     """
     def execute(self):
+
+        if not self.is_owner:
+            return PublicStrategy(self.instance, self.request, self.base_data).execute()
+        
         native_dict = self.names.get('native', {})
         return self.build_response(
             display_name=self.get_latin_full_name(),
@@ -103,11 +106,15 @@ class ProfessionalStrategy(BaseProfileStrategy):
         display_name = self.names.get('professional_alias') or self.get_latin_full_name()
         
         show_email = self.prefs.get('show_email_professional', True)
-        email_display = self.user.email if show_email else self.mask_email(self.user.email)
+
+        if self.is_owner or show_email:
+            email_display = self.user.email
+        else:
+            email_display = self.mask_email(self.user.email)
         
         return self.build_response(
             display_name=display_name,
-            native_display=None, # Clean look, no characters
+            native_display=None,
             email_display=email_display,
             nric_display=None,
             returned_prefs=self.prefs
@@ -120,10 +127,11 @@ class SocialStrategy(BaseProfileStrategy):
     """
     def execute(self):
         display_name = self.names.get('nickname') or self.get_latin_full_name()
+        email_display = self.user.email if self.is_owner else self.mask_email(self.user.email)
         return self.build_response(
-            display_name=display_name,
+            display_name=display_name,    
             native_display=None,
-            email_display=self.mask_email(self.user.email),
+            email_display=email_display,
             nric_display=None,
             returned_prefs={} # Hide preferences in social context
         )
@@ -151,11 +159,18 @@ class PublicStrategy(BaseProfileStrategy):
     Default fallback. Maximum privacy.
     """
     def execute(self):
-        display_name = "Restricted User" if not self.prefs.get('is_public_searchable', True) else self.get_latin_full_name()
+        
+        if not self.is_owner and not self.prefs.get('is_public_searchable', True):
+            display_name = "Restricted User"
+        else:
+            display_name = self.get_latin_full_name()
+
+        email_display = self.user.email if self.is_owner else "******"
+
         return self.build_response(
             display_name=display_name,
             native_display=None,
-            email_display="******",
+            email_display=email_display,
             nric_display=None,
             returned_prefs={}
         )

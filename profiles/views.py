@@ -65,8 +65,6 @@ class ProfileView(generics.RetrieveUpdateAPIView):
         permissions.IsAuthenticated,
         ]
     
-
-    
     def get_object(self):
         '''
         ensure a user can only get their own profile
@@ -78,7 +76,7 @@ class ProfileView(generics.RetrieveUpdateAPIView):
         Injects 'Vary' header to support context-aware identity caching
         '''
         response = super().finalize_response(request, response, *args, **kwargs)
-        response['Vary'] = 'X-Context-Identity'
+        response['Vary'] = 'X-Context-Identity, Accept-Language'
         return response
     
     def retrieve(self, request, *args, **kwargs):
@@ -87,9 +85,10 @@ class ProfileView(generics.RetrieveUpdateAPIView):
         '''
         user = request.user
         context_scope = getattr(request, 'context_scope', 'public')
+        context_lang = getattr(request, 'context_lang', 'en')
 
-        cache_key = f"profile_data_{user.profile.id}_context_{context_scope}"
-
+        cache_key = f"profile_data_{user.profile.id}_context_{context_scope}_lang_{context_lang}"
+        
         cached_data = cache.get(cache_key)
         if cached_data:
             return Response(cached_data)
@@ -101,6 +100,15 @@ class ProfileView(generics.RetrieveUpdateAPIView):
         cache.set(cache_key, data, timeout=60 * 15)
         
         return Response(data)
+    
+    def perform_update(self, serializer):
+        super().perform_update(serializer)
+        user = self.request.user
+        contexts = ['public', 'social', 'professional', 'religious', 'legal']
+
+        for ctx in contexts:
+            cache_key = f"profile_data_{user.profile.id}_context_{ctx}"
+            cache.delete(cache_key)
 
 @extend_schema_view(
     get=extend_schema(parameters=[CONTEXT_HEADER_PARAM]),
@@ -126,10 +134,13 @@ class ProfileDetailView(generics.RetrieveUpdateAPIView):
         # standard logic first
         instance = self.get_object()
         # ALWAYS log the access, even if we are about to serve a cached response
-        self._log_access(request, instance)
+        if hasattr(self,'_log_access'):
+            self._log_access(request, instance)
+
         # construct the unique cache key
         context_scope = getattr(request, 'context_scope', 'public')
-        cache_key = f"profile_data_{instance.id}_context_{context_scope}"
+        context_lang = getattr(request, 'context_lang', 'en')
+        cache_key = f"profile_data_{instance.id}_context_{context_scope}_lang_{context_lang}"
 
         cached_data = cache.get(cache_key)
         if cached_data:
@@ -140,7 +151,7 @@ class ProfileDetailView(generics.RetrieveUpdateAPIView):
 
         cache.set(cache_key, data, timeout=60 * 15)
 
-        return Response(serializer.data)
+        return Response(data)
     
     def _log_access(self, request, target_profile):
         """

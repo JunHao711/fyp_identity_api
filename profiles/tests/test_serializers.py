@@ -27,9 +27,7 @@ class SerializerValidationTests(TestCase):
             show_gender_publicly=False
         )
 
-    # =========================================================================
-    # 1. ATOMIC NAMES VALIDATION
-    # =========================================================================
+    # ATOMIC NAMES VALIDATION
     def test_validate_atomic_names_requires_dict(self):
         """Ensure atomic_names rejects arrays or strings."""
         serializer = ProfileSerializer()
@@ -50,9 +48,7 @@ class SerializerValidationTests(TestCase):
         valid_data = {"given": "Test", "family": "User", "nickname": "T"}
         self.assertEqual(serializer.validate_atomic_names(valid_data), valid_data)
 
-    # =========================================================================
-    # 2. UPDATE LOGIC (RELATED MODELS & EMAIL)
-    # =========================================================================
+    # UPDATE LOGIC
     def test_update_modifies_user_email_safely(self):
         """Verify updating email on the ProfileSerializer successfully updates the User model."""
         request = MockRequest(user=self.user)
@@ -94,11 +90,11 @@ class SerializerValidationTests(TestCase):
 
     def test_update_rebuilds_external_links(self):
         """Verify the 'Delete-and-Create' strategy for nested links works."""
-        # 1. Seed an existing link
+        # seed an existing link
         ExternalLink.objects.create(profile=self.profile, provider="github", url="http://old.com")
         self.assertEqual(self.profile.links.count(), 1)
         
-        # 2. Submit new links payload
+        # submit new links payload
         new_links = [
             {"provider": "linkedin", "url": "http://linkedin.com", "context_type": "professional"},
             {"provider": "twitter", "url": "http://twitter.com", "context_type": "social"}
@@ -115,14 +111,12 @@ class SerializerValidationTests(TestCase):
         self.assertTrue(serializer.is_valid())
         serializer.save()
         
-        # 3. Assert old link is dead, and exactly two new ones exist
+        # assert old link is dead, and exactly two new ones exist
         self.assertEqual(self.profile.links.count(), 2)
         self.assertTrue(self.profile.links.filter(provider="linkedin").exists())
         self.assertFalse(self.profile.links.filter(provider="github").exists())
 
-    # =========================================================================
-    # 3. GENDER PRIVACY LOGIC (get_gender_info)
-    # =========================================================================
+    # GENDER PRIVACY LOGIC
     def test_gender_info_privacy_rules(self):
         """Verify the complex privacy logic governing gender visibility."""
         serializer = ProfileSerializer()
@@ -149,9 +143,7 @@ class SerializerValidationTests(TestCase):
         serializer.context['request'] = request_stranger # Re-test Public
         self.assertIsNotNone(serializer.get_gender_info(self.profile))
 
-    # =========================================================================
-    # 4. REGISTRATION TRANSACTION
-    # =========================================================================
+    # REGISTRATION TRANSACTION
     def test_register_serializer_creates_atomic_profile(self):
         """Ensure the custom create() method safely wraps user and profile creation."""
         payload = {

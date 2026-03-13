@@ -145,19 +145,46 @@ class ProfileSerializer(serializers.ModelSerializer):
 
         if not instance.is_onboarded:
             instance.is_onboarded = True
+
+        request = self.context.get('request')
+        if request and request.FILES:
+            for context_code in ['public', 'social', 'professional', 'religious', 'legal']:
+                file_key = 'avatar' if context_code == 'public' else f'avatar_{context_code}'
+                
+                # Check if this specific context's file is in the request
+                if file_key in request.FILES:
+                    image_file = request.FILES[file_key]
+                    # Update or create the avatar ONLY for this specific context
+                    from .models import UserAvatar # Ensure import
+                    UserAvatar.objects.update_or_create(
+                        profile=instance,
+                        context_type=context_code,
+                        defaults={'image': image_file}
+                    )
             
         instance = super().update(instance, validated_data)
 
-        for context, image_file in avatars_upload.items():
-            if image_file:
-                instance.avatars.update_or_create(
-                    context_type=context,
-                    defaults={'image': image_file}
-                )
-        
         contexts_to_clear = ['public', 'legal', 'social', 'professional', 'religious']
         keys_to_delete = [f"profile_data_{instance.id}_context_{c}" for c in contexts_to_clear]
         cache.delete_many(keys_to_delete)
+
+        try:
+            cache.delete_pattern(f"profile_data_{instance.id}_*")
+        except AttributeError:
+            contexts_to_clear = [
+                'public', 
+                'legal', 
+                'social', 
+                'professional', 
+                'religious'
+            ]
+            langs_to_clear = ['en', 'zh', 'ja', 'es', 'ar']
+            keys_to_delete = [
+                f"profile_data_{instance.id}_context_{ctx}_lang_{lang}" 
+                for ctx in contexts_to_clear 
+                for lang in langs_to_clear
+            ]
+            cache.delete_many(keys_to_delete)
         
         return instance
         
@@ -202,14 +229,14 @@ class ProfileSerializer(serializers.ModelSerializer):
         falling back to the default avatar if a specific one doesn't exist.
         '''
         request = self.context.get('request')
-        scope = getattr(request,'context_scope','public') # get current context
+        scope = getattr(request, 'context_scope', None) or request.headers.get('X-Context-Identity', 'public') # get current context
 
         # try to matching context
         avatar_obj = instance.avatars.filter(context_type=scope).first()
         
         # if not found, go to default
         if not avatar_obj:
-            avatar_obj = instance.avatars.filter(context_type='default').first()
+            avatar_obj = instance.avatars.filter(context_type='public').first()
         
         # if not found, return None
         if avatar_obj and avatar_obj.image:
@@ -246,8 +273,7 @@ class ProfileSerializer(serializers.ModelSerializer):
         
         # extract context scope
         request = self.context.get('request')
-        scope = getattr(request, 'context_scope', 'public')
-        
+        scope = getattr(request, 'context_scope', None) or request.headers.get('X-Context-Identity', 'public')        
         # dynamic strategy selection
         StrategyClass = ContextStrategyFactory.get_strategy(scope)
         strategy_executor = StrategyClass(instance, request, base_data)

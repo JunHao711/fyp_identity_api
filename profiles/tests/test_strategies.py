@@ -23,7 +23,7 @@ class MockRequest:
 class StrategyUnitTests(TestCase):
     
     def setUp(self):
-        # Setup minimal database records needed for logic
+        # setup minimal database records needed for logic
         self.user = User.objects.create_user(username='ah_hao', email='ah_hao@limitless.com')
         self.profile = Profile.objects.create(
             user=self.user,
@@ -42,7 +42,7 @@ class StrategyUnitTests(TestCase):
             },
             nric="990101-14-5555"
         )
-        # Dummy base data that would normally come from the DRF Serializer
+        # dummy base data that would normally come from the DRF Serializer
         self.base_data = {"avatar_url": None, "links": [], "gender_info": None}
 
     def test_mask_email_logic(self):

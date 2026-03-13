@@ -1,8 +1,13 @@
 from rest_framework import serializers
-from .models import Profile, ExternalLink, AuditLog
+from .models import Profile, ExternalLink, AuditLog, IdentitySnapshot
 from django.contrib.auth.models import User
 from django.db import models
 from django.db import transaction
+from .strategies import ContextStrategyFactory
+from django.core.cache import cache
+from drf_spectacular.utils import extend_schema_field
+from drf_spectacular.types import OpenApiTypes
+
 
 # Audit log 
 class AuditLogSerializer(serializers.ModelSerializer):
@@ -150,8 +155,13 @@ class ProfileSerializer(serializers.ModelSerializer):
                     defaults={'image': image_file}
                 )
         
+        contexts_to_clear = ['public', 'legal', 'social', 'professional', 'religious']
+        keys_to_delete = [f"profile_data_{instance.id}_context_{c}" for c in contexts_to_clear]
+        cache.delete_many(keys_to_delete)
+        
         return instance
         
+    @extend_schema_field(ExternalLinkSerializer(many=True))
     def get_links(self, instance):
         '''
         return the specific external link based on scope
@@ -164,6 +174,7 @@ class ProfileSerializer(serializers.ModelSerializer):
         )
         return ExternalLinkSerializer(links, many=True).data
     
+    @extend_schema_field(OpenApiTypes.OBJECT)
     def get_gender_info(self, instance):
         request = self.context.get('request')
         scope = getattr(request, 'context_scope', 'public')
@@ -184,6 +195,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             }
         return None # Public 且没开启公开时，隐藏
 
+    @extend_schema_field(OpenApiTypes.URI)
     def get_avatar_url(self,instance):
         '''
         Returns the specific image for the current context
@@ -226,127 +238,29 @@ class ProfileSerializer(serializers.ModelSerializer):
     
     def to_representation(self, instance):
         '''
-        Core of context-aware identity
-        reshapes output JSON based on the scope
+        Core of context-aware identity using the Strategy Pattern.
+        Dynamically delegates the JSON reconstruction to the correct strategy.
         '''
-        data = super().to_representation(instance) # get super data (include avatar_url )
+        # let DRF process the standard fields (avatar_url, links, gender_info)
+        base_data = super().to_representation(instance)
         
-        request = self.context.get('request') # get request
-        user = getattr(request, 'user', None) # who from request
-        # user = instance.user
-        scope = getattr(request, 'context_scope', 'public') # what context from request
+        # extract context scope
+        request = self.context.get('request')
+        scope = getattr(request, 'context_scope', 'public')
         
-        # Get Inputs 
-        requested_lang = getattr(request, 'context_lang', 'en')
-        names = instance.atomic_names or {}
-        prefs = instance.preferences or {}
-
-        avatar_url = data.get('avatar_url')
-        links_data = data.get('links')
-        gender_data = data.get('gender_info')
-
-        # check if the person asking is the Owner OR an admin
-        is_owner = (user == instance.user) or (user and user.is_staff)
-
-        raw_atomic_names = names if is_owner else None
-
-        # Define Base Names
-        if prefs.get('name_order') == 'family_first':
-            latin_full_name = f"{names.get('family', '')} {names.get('given', '')}".strip()
-        else:
-            latin_full_name = f"{names.get('given', '')} {names.get('family', '')}".strip()
-
-        # Localized Smart Name
-        native_dict = names.get('native', {})
-        smart_name = latin_full_name
-        if isinstance(native_dict, dict) and requested_lang in native_dict:
-            smart_name = native_dict[requested_lang]
-
-        # Context Logic
-        display_name = latin_full_name
-        native_display = None
-        email_display = None
-        nric_display = None
-
-        if scope == 'public':
-             # 如果用户设置了“隐身模式”（可选功能），才显示 Restricted
-             if not prefs.get('is_public_searchable', True):
-                 display_name = "Restricted User"
+        # dynamic strategy selection
+        StrategyClass = ContextStrategyFactory.get_strategy(scope)
+        strategy_executor = StrategyClass(instance, request, base_data)
         
-        # LEGAL
-        # PURPOSE: Verification, Government, Contracts
-        # BEHAVIOR: Shows EVERYTHING (Native script, Full Legal Name, Real Email)
-
-        if scope == 'legal':
-            display_name = latin_full_name 
-            native_display = native_dict.get(requested_lang) if isinstance(native_dict, dict) else None
-            email_display = user.email 
-            nric_display = instance.nric
-
-        # PROFESSIONAL
-        # PURPOSE: Business, Resume, LinkedIn
-        # BEHAVIOR: Polished & International. Hides Native Script. Prefers Alias or Latin.
-        elif scope == 'professional':
-            # If no alias, fallback to Latin Full Name (Standard Business English)
-            display_name = names.get('professional_alias') or latin_full_name
-            native_display = None # Clean look, no characters
-            show_email = prefs.get('show_email_professional', True)
-            if show_email:
-                email_display = user.email
-            else:
-                if user.email and '@' in user.email:
-                    name_part, domain = user.email.split('@',1)
-                    email_display = f"{name_part[0]}****@{domain}"
-                else:
-                    email_display="******"
-        # SOCIAL
-        # PURPOSE: Chat apps, Forums, Casual
-        # BEHAVIOR: Casual. Hides Family Name if possible. Masks Email.
-        elif scope == 'social':
-            # Priority: Nickname -> Given Name (Casual) -> Smart Name (Fallback)
-            # Difference: Uses "Jun Hao" instead of "Lim Jun Hao"
-            display_name = names.get('nickname') or latin_full_name
-            native_display = None
-            prefs = {}
-            
-            # Mask Email
-            if user.email and '@' in user.email:
-                try:
-                    name_part, domain = user.email.split('@', 1)
-                    email_display = f"{name_part[0]}****@{domain}"
-                except:
-                    email_display = "******"
-            else:
-                email_display = "******"
-
-        # RELIGIOUS
-        # PURPOSE: Church/Temple
-        # BEHAVIOR: Specific Religious Identity.
-        elif scope == 'religious':
-            rel_name = names.get('religious_name')
-            # Priority: Religious Name + Family -> Smart Name
-            display_name = f"{rel_name} {names.get('family', '')}" if rel_name else smart_name
-            native_display = None
-            email_display = "******"
-
-        # Return Final JSON
-        return {
-            "id": str(instance.id),
-            "username": user.username,
-            "email": email_display,
-            "context_type": scope,
-            "is_onboarded": instance.is_onboarded,
-            "atomic_names": raw_atomic_names,
-            "identity": {
-                "full_name": display_name,
-                "native_name": native_display, # Only visible in Legal
-                "honorifics": names.get('honorifics', ''),
-                "nric": nric_display
-            },
-            "gender_info": gender_data,  
-            "links": links_data,       
-            "preferences": prefs, # Always return the object
-            "avatar": avatar_url,
-            "created_at": instance.created_at
-        }
+        return strategy_executor.execute()
     
+# 
+class IdentitySnapshotSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = IdentitySnapshot
+        fields = ['id', 'snapshot_data', 'change_reason', 'created_at']
+        read_only_fields = ['id', 'snapshot_data', 'change_reason', 'created_at']
+
+class ChangePasswordSerializer(serializers.Serializer):
+    old_password = serializers.CharField(required=True, write_only=True)
+    new_password = serializers.CharField(required=True, write_only=True)

@@ -41,6 +41,40 @@ STATIC_URL = 'static/'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
+# AWS S3 configuration
+USE_S3 = os.getenv('USE_S3', 'False') == 'True'
+
+# redis configuration
+REDIS_URL = os.getenv('REDIS_URL', 'redis://127.0.0.1:6379/1')
+
+
+if USE_S3:
+    # Access key
+    AWS_ACCESS_KEY_ID = os.getenv('DO_SPACES_ACCESS_KEY')
+    AWS_SECRET_ACCESS_KEY = os.getenv('DO_SPACES_SECRET_KEY')
+    
+    # bucker name
+    AWS_STORAGE_BUCKET_NAME = os.getenv('DO_SPACES_BUCKET_NAME')
+    
+    # tell boto3 do not connect AWS
+    AWS_S3_ENDPOINT_URL = os.getenv('DO_SPACES_ENDPOINT_URL')
+    
+    # access right
+    AWS_DEFAULT_ACL = 'public-read'
+    AWS_S3_OBJECT_PARAMETERS = {
+        'CacheControl': 'max-age=86400', 
+    }
+    
+    # tell django to use S3 for user media
+    DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+    
+    # add CSS/JS static file
+    # STATICFILES_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+else:
+    # use local
+    MEDIA_URL = '/media/'
+    MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -50,6 +84,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.postgres',
+    'storages',
     'bootstrap5',
     'corsheaders',
     'drf_yasg',
@@ -81,6 +117,8 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated',
     ),
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE':20,
 
     'DEFAULT_THROTTLE_CLASSES': [
         'rest_framework.throttling.AnonRateThrottle', # For strangers
@@ -208,21 +246,30 @@ CORS_ALLOW_HEADERS = [
 ]
 
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'Identity & Profile Management API',
-    'DESCRIPTION': 'A Context-Aware API that transforms identity data based on privacy scopes.',
+    'TITLE': 'LIMitless ID API',
+    'DESCRIPTION': 'A secure, context-aware Identity and Profile Management API.',    
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
+    'SECURITY': [{'jwtAuth': []}],
+    'COMPONENT_SPLIT_REQUEST': True,
 }
 
 CACHES = {
-    'default': {
-        # "BACKEND": "django_redis.cache.RedisCache",
-        # "LOCATION": "redis://127.0.0.1:6379/1", # change redis address
-        # "OPTIONS": {
-        #     "CLIENT_CLASS": "django_redis.client.DefaultClient",
-        # }
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": REDIS_URL,
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+            "IGNORE_EXCEPTIONS": True, 
+        }
     }
 }
 
 ALLOWED_LEGAL_IPS = ['127.0.0.1', '::1', 'testserver']
+
+# redis configuration
+CELERY_BROKER_URL = REDIS_URL
+CELERY_RESULT_BACKEND = REDIS_URL
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_TIMEZONE = TIME_ZONE

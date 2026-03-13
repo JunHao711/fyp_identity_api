@@ -1,29 +1,38 @@
 from django.utils.deprecation import MiddlewareMixin
+from django.core.cache import cache
+from .models import ContextRule
 
 class ContextMiddleware(MiddlewareMixin):
     '''
-    A interceptor to fetch the header before 
-    the view processes the request
+    Interceptor to fetch the header before the view processes the request.
     '''
 
-    ALLOWED_CONTEXTS = ['legal','social','public','professional','religious']
+    def get_allowed_contexts(self):
+        """
+        Fetches active contexts from Redis/Memory Cache. 
+        """
+        allowed = cache.get('active_api_contexts')
+        if allowed is None:
+            # Pluck only the 'name' column as a flat list for active rules
+            allowed = list(ContextRule.objects.filter(is_active=True).values_list('name', flat=True))
+            # Cache it for 1 hour (3600 seconds)
+            cache.set('active_api_contexts', allowed, 3600)
+        return allowed
 
-    def process_request(self,request):
+    def process_request(self, request):
         # extract header
         context_header = request.headers.get('X-Context-Identity', 'public').lower()   
 
-        # validate context
-        # if the users send the wrong context, we force it to public
-        if context_header not in self.ALLOWED_CONTEXTS:
+        # dynamic DB Validatio. If the user sends a wrong or deactivated context, force it to 'public'
+        active_contexts = self.get_allowed_contexts()
+        if context_header not in active_contexts:
             context_header = 'public'   
 
-        # Inject the request object, attach 'context_scope' to the request
+        # inject the request object
         request.context_scope = context_header
 
         # language context
-        lang_header= request.headers.get('Accept-Language','en').lower()
-
-        # If it contains 'zh' (Chinese), set to 'zh'. Default to 'en'.
+        lang_header = request.headers.get('Accept-Language', 'en').lower()
         request.context_lang = lang_header[:2].lower()
 
-        return None  
+        return None

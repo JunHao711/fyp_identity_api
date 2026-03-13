@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Profile, AuditLog, UserAvatar, ExternalLink, IdentitySnapshot
+from .models import Profile, AuditLog, UserAvatar, ExternalLink, IdentitySnapshot, ContextRule
 from django.utils.html import mark_safe
 # username: admin
 # password: admin12345
@@ -47,3 +47,9 @@ class AuditLogAdmin(admin.ModelAdmin):
     list_display = ['id','actor','target_profile','context_accessed','status','timestamp']
     readonly_fields = ['timestamp']
 
+@admin.register(ContextRule)
+class ContextRuleAdmin(admin.ModelAdmin):
+    list_display = ('name', 'is_active', 'requires_authentication', 'requires_admin_network')
+    list_filter = ('is_active', 'requires_authentication')
+    search_fields = ('name',)
+    ordering = ('name',)

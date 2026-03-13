@@ -4,7 +4,41 @@ import uuid
 from django.utils.translation import gettext_lazy as _
 from django.db.models.signals import pre_save
 from django.dispatch import receiver
+from django.contrib.postgres.indexes import GinIndex
+from django.core.cache import cache
 # Create your models here.
+
+from django.core.cache import cache
+
+class ContextRule(models.Model):
+    """
+    Database-driven rules engine for Context-Aware filtering.
+    """
+    name = models.CharField(max_length=50, unique=True, help_text="e.g., 'legal', 'social', 'gaming'")
+    description = models.TextField(blank=True)
+    is_active = models.BooleanField(default=True, help_text="Disable to instantly block this context globally.")
+    requires_authentication = models.BooleanField(default=False)
+    requires_admin_network = models.BooleanField(default=False, help_text="Strict IP/Admin validation required.")
+    
+    # JSON array defining which fields are exposed. 
+    # Use ["*"] for everything, or ["display_name", "avatar"] for social.
+    allowed_fields = models.JSONField(default=list, help_text='List of allowed JSON keys. e.g., ["full_name", "nric"]')
+
+    class Meta:
+        verbose_name = "Context Rule"
+        verbose_name_plural = "Context Rules"
+
+    def __str__(self):
+        status = "Active" if self.is_active else "Disabled"
+        return f"{self.name.capitalize()} ({status})"
+
+    def save(self, *args, **kwargs):
+        """
+        Cache Invalidation: Whenever a rule is updated in the Admin panel,
+        we must instantly flush the cached context list to prevent serving stale rules.
+        """
+        cache.delete('active_api_contexts')
+        super().save(*args, **kwargs)
 
 class ContextScope(models.TextChoices):
     LEGAL = 'legal', _('Legal')
@@ -40,6 +74,12 @@ class Profile(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     # check if complete onboarding process
     is_onboarded = models.BooleanField(default=False)
+
+    class Meta:
+        indexes = [
+            GinIndex(fields=['atomic_names'], name='atomic_names_gin_idx'),
+            GinIndex(fields=['preferences'], name='preferences_gin_idx'),
+        ]
 
     def __str__(self):
         return f"Profile: {self.user.username} ({self.id})"

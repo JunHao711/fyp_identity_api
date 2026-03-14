@@ -21,32 +21,24 @@ load_dotenv()
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-# SECRET_KEY = 'django-insecure-j2r*5!ppz5t!0#yjb$h8%@mu%=&tyl@!)aoa0_r#qa#=i9#iue'
 SECRET_KEY = os.getenv('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-# DEBUG = True
 DEBUG = os.getenv('DEBUG') == 'True'
 
 # ALLOWED_HOSTS = []
 ALLOWED_HOSTS = ['*']
 STATIC_URL = 'static/'
 
-# ADD THESE TWO LINES:
-MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+# ALLOWED LEGAL IP
+ALLOWED_LEGAL_IPS = ['127.0.0.1', '::1', 'testserver']
 
 # AWS S3 configuration
 USE_S3 = os.getenv('USE_S3', 'False') == 'True'
-
-# redis configuration
-REDIS_URL = os.getenv('REDIS_URL', 'redis://127.0.0.1:6379/1')
-
 
 if USE_S3:
     # Access key
@@ -75,8 +67,70 @@ else:
     MEDIA_URL = '/media/'
     MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
-# Application definition
+# Logging configuration
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'audit_format': {
+            'format': '{asctime} | {levelname} | {name} | {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'audit_format',
+        },
+        
+        'file': {
+            'level': 'INFO',
+            'class': 'logging.FileHandler',
+            'filename': os.path.join(BASE_DIR, 'audit_security.log'),
+            'formatter': 'audit_format',
+        },
+    },
+    'loggers': {
+        'audit': {
+            'handlers': ['console', 'file'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+    },
+}
 
+# JWT configuration
+REST_USE_JWT = True
+
+REST_AUTH = {
+    'USE_JWT': True,
+    'JWT_AUTH_COOKIE': 'jwt-auth',
+    'JWT_AUTH_REFRESH_COOKIE': 'jwt-refresh',
+    'JWT_AUTH_HTTPONLY': False,
+    'JWT_AUTH_RETURN_EXPIRATION': True,
+    'TOKEN_MODEL': None,
+    'USER_DETAILS_SERIALIZER': 'profiles.serializers.UserLoginSerializer',
+}
+
+# ALL AUTH Configuration
+ACCOUNT_LOGIN_METHODS = {'email'}
+ACCOUNT_SIGNUP_FIELDS = ['email*']
+ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_USERNAME_REQUIRED = False
+ACCOUNT_EMAIL_VERIFICATION = 'none'
+ACCOUNT_AUTHENTICATION_METHOD = 'email'
+SOCIALACCOUNT_AUTO_SIGNUP = True
+ACCOUNT_UNIQUE_EMAIL = True
+
+SOCIALACCOUNT_PROVIDERS = {
+    'google': {
+        'SCOPE': ['profile', 'email'],
+        'AUTH_PARAMS': {'access_type': 'online'},
+        'OAUTH_PKCE_ENABLED': True,
+    }
+}
+
+# Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -85,15 +139,26 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.postgres',
+    'django.contrib.sites',
+
+    'rest_framework',
+    'dj_rest_auth',
+    'allauth',
+    'allauth.account',
+    'allauth.socialaccount',
+    'allauth.socialaccount.providers.google', # google provider
+    'dj_rest_auth.registration',
+
     'storages',
     'bootstrap5',
     'corsheaders',
     'drf_yasg',
-    'rest_framework',
     'drf_spectacular',
     'rest_framework_simplejwt',
     'profiles'
 ]
+
+SITE_ID = 1
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
@@ -104,14 +169,14 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
     # custom middleware here:
-    'profiles.middleware.ContextMiddleware'
+    'profiles.middleware.ContextAuditMiddleware'
 ]
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
-        'rest_framework.authentication.SessionAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
@@ -120,26 +185,17 @@ REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE':20,
 
-    'DEFAULT_THROTTLE_CLASSES': [
-        'rest_framework.throttling.AnonRateThrottle', # For strangers
-        'rest_framework.throttling.UserRateThrottle',  # For logged-in users
-        'rest_framework.throttling.ScopedRateThrottle',
-        'profiles.throttles.ContextAwareThrottle',
-    ],
-    'DEFAULT_THROTTLE_RATES': {
-        'anon': '5/minute',  # Strangers can only hit 5 times/min
-        'user': '100/minute', # Logged in users get 10 times/min
-        'auth': '5/minute',
-        'sensitive_read': '20/minute', # sensitive read
-        'standard_read': '100/minute', # normal read
-        'context_legal': '5/minute',   
-        'context_social': '50/minute', 
-        'context_public': '200/minute',
-    },
-
     'EXCEPTION_HANDLER': 'profiles.exception_handler.custom_exception_handler',
 
     'NUM_PROXIES': None,
+}
+
+ALLOWED_API_CONTEXTS = {
+    'public', 
+    'social', 
+    'professional', 
+    'legal', 
+    'religious',
 }
 
 SIMPLE_JWT = {
@@ -256,20 +312,7 @@ SPECTACULAR_SETTINGS = {
 
 CACHES = {
     "default": {
-        "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": REDIS_URL,
-        "OPTIONS": {
-            "CLIENT_CLASS": "django_redis.client.DefaultClient",
-            "IGNORE_EXCEPTIONS": True, 
-        }
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
     }
 }
 
-ALLOWED_LEGAL_IPS = ['127.0.0.1', '::1', 'testserver']
-
-# redis configuration
-CELERY_BROKER_URL = REDIS_URL
-CELERY_RESULT_BACKEND = REDIS_URL
-CELERY_ACCEPT_CONTENT = ['json']
-CELERY_TASK_SERIALIZER = 'json'
-CELERY_TIMEZONE = TIME_ZONE

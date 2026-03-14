@@ -1,0 +1,87 @@
+2026-03-14 22:25:11,963 | INFO | audit | [TRACE:832ea453-184a-45a3-b020-7fc31c65a754] INBOUND: GET /api/profiles/me/ | Context: public | IP: 127.0.0.1
+2026-03-14 22:25:13,561 | INFO | audit | [TRACE:54ea12fd-b7cb-49e3-a683-06db8303319c] INBOUND: GET /api/profiles/6ba3243e-18d5-4402-b1aa-4b8030d522eb/ | Context: social | IP: 127.0.0.1
+2026-03-14 22:25:14,810 | INFO | audit | [TRACE:1d6c56a1-ffa4-49e8-ad1e-dc27a1525370] INBOUND: GET /api/profiles/ddf3a3b7-191e-4574-8443-4454c6c7a58c/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:25:16,054 | INFO | audit | [TRACE:de8b3fc6-d9ab-4792-97b7-4d1428c43c63] INBOUND: GET /api/profiles/fec91092-8740-49ff-8be7-bb217c4cd2d2/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:25:16,056 | WARNING | audit | [TRACE:de8b3fc6-d9ab-4792-97b7-4d1428c43c63] PERMISSION DENIED: User:testuser | Reason:Unauthorized Legal Access Attempt | Path:/api/profiles/fec91092-8740-49ff-8be7-bb217c4cd2d2/
+2026-03-14 22:29:23,756 | INFO | audit | [TRACE:d9433ed9-5486-4652-8075-345b84bb6a23] INBOUND: GET /api/profiles/me/ | Context: public | IP: 127.0.0.1
+2026-03-14 22:29:25,324 | INFO | audit | [TRACE:d0aafc88-5ecd-40e2-843b-da7efd78899e] INBOUND: GET /api/profiles/3893aa19-286a-4b48-b30e-50375ee3e7f7/ | Context: social | IP: 127.0.0.1
+2026-03-14 22:29:26,589 | INFO | audit | [TRACE:60dd2a9f-fa5f-483e-8b2b-5ec2cfe60db1] INBOUND: GET /api/profiles/d908d2de-b956-4398-8401-6c0793efb30b/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:29:27,846 | INFO | audit | [TRACE:89eee5d4-1462-4806-b1f3-d410c09dff73] INBOUND: GET /api/profiles/6e05b826-1ab3-4327-a474-2511a52f961e/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:29:27,848 | WARNING | audit | [TRACE:89eee5d4-1462-4806-b1f3-d410c09dff73] PERMISSION DENIED: User:testuser | Reason:Unauthorized Legal Access Attempt | Path:/api/profiles/6e05b826-1ab3-4327-a474-2511a52f961e/
+2026-03-14 22:31:19,859 | INFO | audit | [TRACE:9d6cff18-942b-477b-ab1f-1096745e1737] INBOUND: GET /api/profiles/me/ | Context: public | IP: 127.0.0.1
+2026-03-14 22:31:21,436 | INFO | audit | [TRACE:15b2e64f-7ff4-4ed2-836b-e82a7d87102a] INBOUND: GET /api/profiles/f872c7b2-54fe-4b77-8f40-72dbfc3d69fc/ | Context: social | IP: 127.0.0.1
+2026-03-14 22:31:22,722 | INFO | audit | [TRACE:3228685a-d924-4fa9-9cd4-f2efa8e1fc36] INBOUND: GET /api/profiles/c1b37696-39d7-4e60-9e4b-94b2d3cefafe/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:31:24,054 | INFO | audit | [TRACE:71443050-2730-4b67-8122-4e44de8f06d1] INBOUND: GET /api/profiles/c8f7ad8e-37e8-4c47-86ed-9526089f9732/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:31:24,057 | WARNING | audit | [TRACE:71443050-2730-4b67-8122-4e44de8f06d1] PERMISSION DENIED: User:testuser | Reason:Unauthorized Legal Access Attempt | Path:/api/profiles/c8f7ad8e-37e8-4c47-86ed-9526089f9732/
+2026-03-14 22:31:56,483 | INFO | audit | [TRACE:dd676c36-d4b6-4672-96a4-a8b8df429633] INBOUND: GET /api/profiles/me/ | Context: public | IP: 127.0.0.1
+2026-03-14 22:31:57,906 | INFO | audit | [TRACE:2e43c22b-326c-4c7a-b2b7-fc45dcfd12fc] INBOUND: GET /api/profiles/af37cb21-0b1b-4cd5-bdca-52d6b51f93bd/ | Context: social | IP: 127.0.0.1
+2026-03-14 22:31:59,063 | INFO | audit | [TRACE:731ef4f7-e9f5-49f5-a111-877a0331b949] INBOUND: GET /api/profiles/5601f4f6-9605-4ee9-aead-a5e988b10dc8/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:32:00,209 | INFO | audit | [TRACE:425dd243-ca12-41cc-845d-a2ef9f5da614] INBOUND: GET /api/profiles/2cfce48b-516b-46ca-b741-c3a470a738cc/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:32:00,211 | WARNING | audit | [TRACE:425dd243-ca12-41cc-845d-a2ef9f5da614] PERMISSION DENIED: User:testuser | Reason:Unauthorized Legal Access Attempt | Path:/api/profiles/2cfce48b-516b-46ca-b741-c3a470a738cc/
+2026-03-14 22:32:39,526 | INFO | audit | [TRACE:03c640db-947d-4c14-b8f0-91bec953bd85] INBOUND: GET /api/profiles/me/ | Context: public | IP: 127.0.0.1
+2026-03-14 22:32:41,084 | INFO | audit | [TRACE:3d007519-5f41-444a-824d-7395f004aba3] INBOUND: GET /api/profiles/39238467-7cd4-48e5-886a-efb467a2605a/ | Context: social | IP: 127.0.0.1
+2026-03-14 22:32:42,218 | INFO | audit | [TRACE:c7edb8ff-22fe-4f7f-8e7f-8818883d700a] INBOUND: GET /api/profiles/4049b53e-e93b-48fb-bb6c-602ba79edfdf/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:32:43,459 | INFO | audit | [TRACE:522f5b29-cda0-40d9-8430-3b46bae2841b] INBOUND: GET /api/profiles/b0523356-fb5e-4468-b686-bc5460ef14a6/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:32:43,461 | WARNING | audit | [TRACE:522f5b29-cda0-40d9-8430-3b46bae2841b] PERMISSION DENIED: User:testuser | Reason:Unauthorized Legal Access Attempt | Path:/api/profiles/b0523356-fb5e-4468-b686-bc5460ef14a6/
+2026-03-14 22:33:09,067 | INFO | audit | [TRACE:0cc760f8-d7d6-4990-9962-ad92fdf51d23] INBOUND: GET /api/profiles/me/ | Context: public | IP: 127.0.0.1
+2026-03-14 22:33:10,485 | INFO | audit | [TRACE:94928636-57e5-4d61-9f09-9cdb2848101c] INBOUND: GET /api/profiles/8dc619b5-15b4-44b8-b252-8c4b553d5c1e/ | Context: social | IP: 127.0.0.1
+2026-03-14 22:33:11,630 | INFO | audit | [TRACE:fdd2611a-4350-4415-adfb-97dcdff450ed] INBOUND: GET /api/profiles/021064d2-5617-4454-aada-60a2b81b31a5/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:33:12,754 | INFO | audit | [TRACE:d25e0d3c-7d8b-4a79-8244-841d1c6efbfe] INBOUND: GET /api/profiles/4990e798-b90b-4487-bbc5-c37d7a162d2f/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:33:12,756 | WARNING | audit | [TRACE:d25e0d3c-7d8b-4a79-8244-841d1c6efbfe] PERMISSION DENIED: User:testuser | Reason:Unauthorized Legal Access Attempt | Path:/api/profiles/4990e798-b90b-4487-bbc5-c37d7a162d2f/
+2026-03-14 22:34:06,242 | INFO | audit | [TRACE:5c660031-2d2b-41cf-a3bc-b96a3cd6fed4] INBOUND: GET /api/profiles/me/ | Context: public | IP: 127.0.0.1
+2026-03-14 22:34:07,651 | INFO | audit | [TRACE:73b447c6-898d-4d2c-944c-45ac610574f5] INBOUND: GET /api/profiles/52d63a3f-583f-46c7-9c30-1b7961370a14/ | Context: social | IP: 127.0.0.1
+2026-03-14 22:34:08,833 | INFO | audit | [TRACE:0d389f93-3e31-4f61-8c15-add55ba34831] INBOUND: GET /api/profiles/b4d71223-fe8c-496b-9518-d89e29288bab/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:34:09,984 | INFO | audit | [TRACE:3403d254-3ee7-4140-ace8-fff6d4e5a7d8] INBOUND: GET /api/profiles/6fdd19a6-36c8-409d-ba1a-676014c65921/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:34:09,986 | WARNING | audit | [TRACE:3403d254-3ee7-4140-ace8-fff6d4e5a7d8] PERMISSION DENIED: User:testuser | Reason:Unauthorized Legal Access Attempt | Path:/api/profiles/6fdd19a6-36c8-409d-ba1a-676014c65921/
+2026-03-14 22:36:20,354 | INFO | audit | [TRACE:b53c3bc5-4007-4ab8-97e4-ca302ab1108c] INBOUND: GET /api/profiles/me/ | Context: public | IP: 127.0.0.1
+2026-03-14 22:36:21,598 | INFO | audit | [TRACE:6668c4db-60d4-4246-91a3-aee3ac9b394b] INBOUND: GET /api/profiles/12f8714c-2f38-4929-9d36-2a06348cffa2/ | Context: social | IP: 127.0.0.1
+2026-03-14 22:36:22,754 | INFO | audit | [TRACE:e958d75b-af7e-44c8-9095-3b2c14d1b87e] INBOUND: GET /api/profiles/dd7a22c6-1d21-46cd-927d-22f4cc2f456a/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:36:23,915 | INFO | audit | [TRACE:799eb09c-828d-4ab6-a7e6-a24f91f8a352] INBOUND: GET /api/profiles/17b0cb55-8a30-4b82-ad44-7a4b6781d8b0/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:36:23,916 | WARNING | audit | [TRACE:799eb09c-828d-4ab6-a7e6-a24f91f8a352] PERMISSION DENIED: User:testuser | Reason:Unauthorized Legal Access Attempt | Path:/api/profiles/17b0cb55-8a30-4b82-ad44-7a4b6781d8b0/
+2026-03-14 22:41:07,520 | INFO | audit | [TRACE:00ebcede-b4d8-4bbc-b4a6-f8f4141e1a6a] INBOUND: GET /api/profiles/803b87d6-f819-41e6-8189-e2e77c1de977/ | Context: public | IP: 127.0.0.1
+2026-03-14 22:41:08,800 | INFO | audit | [TRACE:6997ff24-02b9-42d4-b6c3-d13299b83163] INBOUND: GET /api/profiles/89bf2bdd-39eb-4720-a889-2c213ea2f44f/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:41:08,803 | WARNING | audit | [TRACE:6997ff24-02b9-42d4-b6c3-d13299b83163] PERMISSION DENIED: User:testuser | Reason:Unauthorized Legal Access Attempt | Path:/api/profiles/89bf2bdd-39eb-4720-a889-2c213ea2f44f/
+2026-03-14 22:41:10,173 | INFO | audit | [TRACE:8c0939f3-a7e6-423c-bdfd-fc7e43eda98d] INBOUND: GET /api/profiles/12d1ef39-be71-4a82-94f0-3a42ce3eba44/ | Context: legal | IP: 203.0.113.55
+2026-03-14 22:41:10,174 | WARNING | audit | [TRACE:8c0939f3-a7e6-423c-bdfd-fc7e43eda98d] PERMISSION DENIED: User:admin | Reason:Untrusted Network for Legal Context: 203.0.113.55 | Path:/api/profiles/12d1ef39-be71-4a82-94f0-3a42ce3eba44/
+2026-03-14 22:46:52,962 | INFO | audit | [TRACE:2455476c-3fa7-4109-bd1b-a33ac940ea74] INBOUND: GET /api/profiles/edc9d3dc-0802-4d9f-ad63-d61372186753/ | Context: public | IP: 127.0.0.1
+2026-03-14 22:46:54,197 | INFO | audit | [TRACE:9820f6da-208e-4554-97ca-a100ba7915da] INBOUND: GET /api/profiles/36d1c089-6fc1-41dd-a828-2a0b64be5849/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:46:54,199 | WARNING | audit | [TRACE:9820f6da-208e-4554-97ca-a100ba7915da] PERMISSION DENIED: User:testuser | Reason:Unauthorized Legal Access Attempt | Path:/api/profiles/36d1c089-6fc1-41dd-a828-2a0b64be5849/
+2026-03-14 22:46:55,567 | INFO | audit | [TRACE:99d56df7-5921-4f46-b50e-4fae859f5cfe] INBOUND: GET /api/profiles/9700fa02-9e3c-4d41-a3df-b79ff4dfe7f1/ | Context: legal | IP: 203.0.113.55
+2026-03-14 22:46:55,569 | WARNING | audit | [TRACE:99d56df7-5921-4f46-b50e-4fae859f5cfe] PERMISSION DENIED: User:admin | Reason:Untrusted Network for Legal Context: 203.0.113.55 | Path:/api/profiles/9700fa02-9e3c-4d41-a3df-b79ff4dfe7f1/
+2026-03-14 22:49:34,356 | INFO | audit | [TRACE:6f05ad96-26af-4f55-8a59-e689752650dc] INBOUND: GET /api/profiles/c5614b92-9c5a-47d9-a6c9-b70101ac841f/ | Context: public | IP: 127.0.0.1
+2026-03-14 22:49:35,594 | INFO | audit | [TRACE:ffc4c646-21c8-41bf-b6f5-5388d5325f00] INBOUND: GET /api/profiles/494e74f8-2406-49d7-a0c1-819ec9dfa590/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:49:35,596 | WARNING | audit | [TRACE:ffc4c646-21c8-41bf-b6f5-5388d5325f00] PERMISSION DENIED: User:testuser | Reason:Unauthorized Legal Access Attempt | Path:/api/profiles/494e74f8-2406-49d7-a0c1-819ec9dfa590/
+2026-03-14 22:49:36,730 | INFO | audit | [TRACE:69ffd6ca-7d4b-4ab7-94f5-645d7f003c9f] INBOUND: GET /api/profiles/48fbab10-a8a0-4b43-875d-49b99f4909ae/ | Context: legal | IP: 203.0.113.55
+2026-03-14 22:49:36,731 | WARNING | audit | [TRACE:69ffd6ca-7d4b-4ab7-94f5-645d7f003c9f] PERMISSION DENIED: User:admin | Reason:Untrusted Network for Legal Context: 203.0.113.55 | Path:/api/profiles/48fbab10-a8a0-4b43-875d-49b99f4909ae/
+2026-03-14 22:57:01,396 | INFO | audit | [TRACE:2f0cdc12-c5a9-4f3d-bab3-b2d401b95742] INBOUND: GET /api/profiles/me/ | Context: public | IP: 127.0.0.1
+2026-03-14 22:57:02,630 | INFO | audit | [TRACE:2e41e981-22fa-4825-80d4-d037ce28914e] INBOUND: GET /api/profiles/e767a2d5-2598-4f90-83b7-c1bf92c5c82c/ | Context: social | IP: 127.0.0.1
+2026-03-14 22:57:03,785 | INFO | audit | [TRACE:633d6ee2-0545-43f2-8e97-5ab34f8774de] INBOUND: GET /api/profiles/5f4b345f-beee-44db-850d-98ad7e944f6b/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:57:04,931 | INFO | audit | [TRACE:f63fa358-f555-40b7-808c-9b14dfc731db] INBOUND: GET /api/profiles/125b186a-232e-4a38-85a4-b141ed30a953/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:57:04,933 | WARNING | audit | [TRACE:f63fa358-f555-40b7-808c-9b14dfc731db] PERMISSION DENIED: User:testuser | Reason:Unauthorized Legal Access Attempt | Path:/api/profiles/125b186a-232e-4a38-85a4-b141ed30a953/
+2026-03-14 22:57:05,500 | INFO | audit | [TRACE:5ca86689-10db-4745-b6fe-47a2a21da6fc] INBOUND: GET /api/profiles/me/ | Context: public | IP: 127.0.0.1
+2026-03-14 22:57:06,071 | INFO | audit | [TRACE:268c1b33-4ffd-4cc4-899b-ff99571c6309] INBOUND: PUT /api/profiles/me/ | Context: public | IP: 127.0.0.1
+2026-03-14 22:57:06,661 | INFO | audit | [TRACE:59e67921-694d-4e6f-9c65-b51330a08351] INBOUND: GET /api/profiles/f0ed492a-c838-40ed-b34f-c7937fb7cd75/ | Context: public | IP: 127.0.0.1
+2026-03-14 22:57:07,786 | INFO | audit | [TRACE:913163db-61e1-4673-bf65-902cf3fad3fe] INBOUND: GET /api/profiles/f3695f4e-6916-47c4-a93a-0f3e9b6ee574/ | Context: legal | IP: 127.0.0.1
+2026-03-14 22:57:07,788 | WARNING | audit | [TRACE:913163db-61e1-4673-bf65-902cf3fad3fe] PERMISSION DENIED: User:testuser | Reason:Unauthorized Legal Access Attempt | Path:/api/profiles/f3695f4e-6916-47c4-a93a-0f3e9b6ee574/
+2026-03-14 22:57:08,922 | INFO | audit | [TRACE:dede0fc6-a1e6-4f65-b753-e965f15c8430] INBOUND: GET /api/profiles/35cb437f-0e1a-4562-9b00-7693521c3fc2/ | Context: legal | IP: 203.0.113.55
+2026-03-14 22:57:08,923 | WARNING | audit | [TRACE:dede0fc6-a1e6-4f65-b753-e965f15c8430] PERMISSION DENIED: User:admin | Reason:Untrusted Network for Legal Context: 203.0.113.55 | Path:/api/profiles/35cb437f-0e1a-4562-9b00-7693521c3fc2/
+2026-03-14 23:05:23,335 | INFO | audit | [TRACE:f020886d-898d-4be4-be81-6d81dc288c99] INBOUND: GET /api/profiles/export/ | Context: public | IP: 127.0.0.1
+2026-03-14 23:05:23,447 | INFO | audit | GDPR Export generated for testuser
+2026-03-14 23:05:23,992 | INFO | audit | [TRACE:4086a0cb-885c-493c-9a30-7363050dd3a2] INBOUND: DELETE /api/profiles/delete/ | Context: public | IP: 127.0.0.1
+2026-03-14 23:05:24,562 | INFO | audit | [TRACE:23952469-fa39-4ad9-9390-d01ce6e73bf2] INBOUND: DELETE /api/profiles/delete/ | Context: public | IP: 127.0.0.1
+2026-03-14 23:10:03,819 | INFO | audit | [TRACE:81883f23-b060-4b14-a1e3-7ae3c0b07587] INBOUND: GET /api/profiles/me/ | Context: public | IP: 127.0.0.1
+2026-03-14 23:10:05,052 | INFO | audit | [TRACE:fb8b49bf-d55b-420b-8a2a-912aa0c24be2] INBOUND: GET /api/profiles/d0ab6b97-55c6-4fce-90cc-e16effb74178/ | Context: social | IP: 127.0.0.1
+2026-03-14 23:10:06,208 | INFO | audit | [TRACE:79e31c6a-e0c3-4178-9373-188ee436b6af] INBOUND: GET /api/profiles/919d98dd-86c2-4a17-aff4-8ad5599f0475/ | Context: legal | IP: 127.0.0.1
+2026-03-14 23:10:07,366 | INFO | audit | [TRACE:73b6e656-2edb-4f64-b067-cbc5b08f0d5c] INBOUND: GET /api/profiles/17bf4fb3-b0a9-4aae-886c-48520743274f/ | Context: legal | IP: 127.0.0.1
+2026-03-14 23:10:07,367 | WARNING | audit | [TRACE:73b6e656-2edb-4f64-b067-cbc5b08f0d5c] PERMISSION DENIED: User:testuser | Reason:Unauthorized Legal Access Attempt | Path:/api/profiles/17bf4fb3-b0a9-4aae-886c-48520743274f/
+2026-03-14 23:10:07,946 | INFO | audit | [TRACE:4f5103f6-b185-4ee8-9f49-2829d766ddf4] INBOUND: GET /api/profiles/me/ | Context: public | IP: 127.0.0.1
+2026-03-14 23:10:08,524 | INFO | audit | [TRACE:9a90433f-35df-49e4-ae40-7bdcb0ba92ec] INBOUND: PUT /api/profiles/me/ | Context: public | IP: 127.0.0.1
+2026-03-14 23:10:09,103 | INFO | audit | [TRACE:08e1ca9e-9889-4cc2-a6e9-2a2526f1e7a9] INBOUND: GET /api/profiles/export/ | Context: public | IP: 127.0.0.1
+2026-03-14 23:10:09,108 | INFO | audit | GDPR Export generated for testuser
+2026-03-14 23:10:09,682 | INFO | audit | [TRACE:25ccd970-5890-4b55-8f81-a98f6ef8800b] INBOUND: DELETE /api/profiles/delete/ | Context: public | IP: 127.0.0.1
+2026-03-14 23:10:10,242 | INFO | audit | [TRACE:808621a1-30c7-41ba-b1db-0a91735f49da] INBOUND: DELETE /api/profiles/delete/ | Context: public | IP: 127.0.0.1
+2026-03-14 23:10:12,543 | INFO | audit | [TRACE:854ae3ec-9088-47cd-923b-b4305cc4a49a] INBOUND: GET /api/profiles/76a545cb-a933-4f64-94a5-5185119a73e3/ | Context: public | IP: 127.0.0.1
+2026-03-14 23:10:13,719 | INFO | audit | [TRACE:02124e5b-c291-4877-bf46-82a4f16f4077] INBOUND: GET /api/profiles/874ee19b-9ef9-4182-912b-0a7441832d1a/ | Context: legal | IP: 127.0.0.1
+2026-03-14 23:10:13,722 | WARNING | audit | [TRACE:02124e5b-c291-4877-bf46-82a4f16f4077] PERMISSION DENIED: User:testuser | Reason:Unauthorized Legal Access Attempt | Path:/api/profiles/874ee19b-9ef9-4182-912b-0a7441832d1a/
+2026-03-14 23:10:14,893 | INFO | audit | [TRACE:b9e6e07d-ee92-443a-9bd0-23e27b91d903] INBOUND: GET /api/profiles/77583995-fbe5-4e63-9102-4733b528b089/ | Context: legal | IP: 203.0.113.55
+2026-03-14 23:10:14,896 | WARNING | audit | [TRACE:b9e6e07d-ee92-443a-9bd0-23e27b91d903] PERMISSION DENIED: User:admin | Reason:Untrusted Network for Legal Context: 203.0.113.55 | Path:/api/profiles/77583995-fbe5-4e63-9102-4733b528b089/

@@ -1,54 +1,57 @@
-from rest_framework import permissions
-from django.conf import settings
-from ipware import get_client_ip
+from rest_framework import permissions, exceptions
 import logging
+from django.conf import settings
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger('audit')
 
 class IsContextAllowed(permissions.BasePermission):
     '''
-    ABAC policy
-    1. 'legal' context -> Only Admins or the Data Owner can view.
-    2. 'social' context -> Authenticated users can view.
-    3. 'public' context -> Everyone can view.
+    When a current user want to access other profiles
+    verify the context, their identity, ip
     '''
-
     def has_object_permission(self, request, view, obj):
-        # get all data from middleware
         user = request.user
-        target_profile = obj
-        context = getattr(request, 'context_scope', None) or request.headers.get('X-Context-Identity', 'public')
+        context = request.context_scope
 
-        # Owner always has full access to their own data
-        if user == target_profile.user:
+        obj_owner = getattr(obj, 'user', None) 
+        if not obj_owner and hasattr(obj, 'profile'):
+            obj_owner = obj.profile.user
+
+        is_owner = (user.is_authenticated and obj.user == user)
+
+        # GDPR: Data Subject Access Rights
+        if is_owner:
             return True
-        
-        # LEGAL Context (High Security)
+
+        # 2. LEGAL Context 
         if context == 'legal':
-            # 1. Check if user is an admin
-            if not (user and user.is_staff):
-                return False
+            # should be staff or authenticated
+            if not (user.is_authenticated and user.is_staff):
+                self._log_and_raise(request, "Unauthorized Legal Access Attempt")
             
-            client_ip, is_routable = get_client_ip(request)
-
-            if client_ip is None:
-                logger.warning(f"ABAC Blocked: Unable to determine IP for user {user.username}")
-                return False
-            
-            is_secure_network = client_ip in getattr(settings, 'ALLOWED_LEGAL_IPS', [])
-
-            if not is_secure_network:
-                logger.warning(f"ABAC Blocked: Admin {user.username} tried to access legal context from unauthorized IP: {client_ip}")
-                return False
+            # check the ALLOWED_LEGAL_IPS
+            if request.client_ip not in getattr(settings, 'ALLOWED_LEGAL_IPS', []):
+                self._log_and_raise(request, f"Untrusted Network for Legal Context: {request.client_ip}")
             
             return True
+
+        # SOCIAL / PROFESSIONAL / RELIGIOUS Context
+        if context in ['social', 'professional', 'religious']:
+            if not user.is_authenticated:
+                self._log_and_raise(request, f"Authentication required for {context} context")
             
-        # Professional Context (Medium Security)
-        # Rule: It must be Authenticated
-        if context in ['professional', 'social','religious']:
-            return user and user.is_authenticated
-        
+            return True
+
+        # PUBLIC Context
         if context == 'public':
             return True
 
         return False
+
+    def _log_and_raise(self, request, reason):
+        logger.warning(
+            f"[TRACE:{getattr(request, 'trace_id', 'N/A')}] PERMISSION DENIED: "
+            f"User:{request.user} | Reason:{reason} | Path:{request.path}"
+        )
+        # Throw an exception, which will be handled by exception_handler.py
+        raise exceptions.PermissionDenied(detail={"reason": reason, "trace_id": getattr(request, 'trace_id', None)})

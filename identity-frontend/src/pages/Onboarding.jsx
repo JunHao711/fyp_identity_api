@@ -25,9 +25,12 @@ const Onboarding = () => {
         atomic_names: { 
             given: '', 
             family: '', 
+            maiden_name: '',
+            honorifics: '',
             nickname: '', 
             professional_alias: '' 
         },
+        gender_identity: '',
         preferences: { 
             name_order: 'family_first', 
             locale: 'en-US', 
@@ -137,7 +140,8 @@ const Onboarding = () => {
                 },
                 pronouns: formData.pronouns,
                 links: finalLinks,
-                change_reason: "Initial Onboarding Setup"
+                change_reason: "Initial Onboarding Setup",
+                gender_identity: formData.gender_identity
             };
 
             // Save Text Data (Triggers is_onboarded=True in backend)
@@ -286,6 +290,32 @@ const Onboarding = () => {
                                             <option value="they/them">they/them</option>
                                         </select>
                                     </div>
+                                    <div className="space-y-1.5">
+                                        <label className="text-xs font-bold text-slate-700 uppercase">Maiden / Birth Name (Optional)</label>
+                                        <input 
+                                            type="text" 
+                                            placeholder="Leave blank if unchanged"
+                                            value={formData.atomic_names.maiden_name} 
+                                            onChange={e => setFormData(prev => ({...prev, atomic_names: {...prev.atomic_names, maiden_name: e.target.value}}))}
+                                            className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none"
+                                        />
+                                        <p className="text-[10px] text-slate-500">This will be permanently locked into your Legal Context.</p>
+                                    </div>
+
+                                    <div className="space-y-1.5 mt-4">
+                                        <label className="text-xs font-bold text-slate-700 uppercase">Legal Gender Identity</label>
+                                        <select 
+                                            value={formData.gender_identity} 
+                                            onChange={e => setFormData(prev => ({...prev, gender_identity: e.target.value}))}
+                                            className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none"
+                                        >
+                                            <option value="">Select Gender</option>
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                            <option value="Non-Binary">Non-Binary</option>
+                                            <option value="Prefer not to say">Prefer not to say</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                         )}
@@ -309,6 +339,17 @@ const Onboarding = () => {
                                         placeholder="e.g. Senior Software Engineer"
                                         value={formData.atomic_names.professional_alias} 
                                         onChange={e => handleTextChange('atomic_names', 'professional_alias', e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="space-y-1.5 mt-4">
+                                    <label className="text-xs font-bold text-slate-700 uppercase">Professional Honorifics (Optional)</label>
+                                    <input 
+                                        type="text" 
+                                        placeholder="e.g. Dr., Prof., Ir."
+                                        value={formData.atomic_names.honorifics} 
+                                        onChange={e => setFormData(prev => ({...prev, atomic_names: {...prev.atomic_names, honorifics: e.target.value}}))}
+                                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none"
                                     />
                                 </div>
 

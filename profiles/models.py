@@ -192,3 +192,18 @@ class AuditLog(models.Model):
         target_name = self.target_profile.user.username if self.target_profile else "Deleted User"
         return f"{actor_name} accessed {target_name} [{self.context_accessed}]"
 
+# An user consent to records the third party app that connected with user profiles
+class UserConsent(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='consents')
+    app_name = models.CharField(max_length=255)
+    client_id = models.CharField(max_length=255) # system name
+    scope = models.CharField(max_length=50) 
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        # prevent same app with duplicate records
+        unique_together = ('user', 'client_id', 'scope')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.user.username} granted {self.scope} to {self.app_name}"

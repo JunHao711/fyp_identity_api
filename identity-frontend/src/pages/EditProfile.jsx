@@ -1,4 +1,3 @@
-// src/pages/EditProfile.jsx
 import { useState, useEffect } from 'react';
 import api from '../api/axios';
 import { useNavigate } from 'react-router-dom';
@@ -13,6 +12,7 @@ const EditProfile = () => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState('general'); 
+    const [authorizedApps, setAuthorizedApps] = useState([]);
     
     // Delete Account Modal State
     const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -23,9 +23,20 @@ const EditProfile = () => {
         atomic_names: { given: '', family: '', nickname: '', professional_alias: '', native: {} },
         preferences: { name_order: 'family_first', locale: 'en-US', timezone: 'UTC', currency: 'USD', show_email_professional: true },
         identity: { nric: '' }, 
+        gender_identity: '',
         links: [], 
         email: '',
     });
+
+    // fetch consents list
+    const fetchConsents = async () => {
+        try {
+            const res = await api.get('/api/profiles/consents/');
+            setAuthorizedApps(res.data.results || res.data);
+        } catch (err) {
+            console.error("Failed to fetch connected apps", err);
+        }
+    };
     
     const [avatarFiles, setAvatarFiles] = useState({});
     const [previewImages, setPreviewImages] = useState({}); 
@@ -50,6 +61,8 @@ const EditProfile = () => {
                     atomic_names: { 
                         given: data.atomic_names?.given || '', 
                         family: data.atomic_names?.family || '', 
+                        maiden_name: data.atomic_names?.maiden_name || '',
+                        honorifics: data.atomic_names?.honorifics || '',
                         nickname: data.atomic_names?.nickname || '', 
                         professional_alias: data.atomic_names?.professional_alias || '',
                         native: data.atomic_names?.native || {},
@@ -63,6 +76,7 @@ const EditProfile = () => {
                         show_email_professional: data.preferences?.show_email_professional ?? true,
                     },
                     identity: { nric: data.identity?.nric || '' },
+                    gender_identity: data.gender_info?.identity || '',
                     links: data.links || []
                 });
                 
@@ -82,8 +96,19 @@ const EditProfile = () => {
                 setLoading(false);
             }
         };
+        fetchConsents();
         fetchData();
     }, [navigate]);
+
+    const handleRevokeApp = async (consentId) => {
+        try {
+            await api.delete(`/api/profiles/consents/${consentId}/`);
+            setAuthorizedApps(prev => prev.filter(app => app.id !== consentId));
+            toast.success("Access revoked successfully. The application has been severed from your ID.");
+        } catch (err) {
+            toast.error("Failed to revoke access.");
+        }
+    };
 
     const handleTextChange = (section, field, value) => {
         setFormData(prev => ({ ...prev, [section]: { ...prev[section], [field]: value } }));
@@ -195,6 +220,7 @@ const EditProfile = () => {
                     <TabButton id="general" label="Core Identity" icon={Shield} />
                     <TabButton id="identities" label="Context Aliases" icon={User} />
                     <TabButton id="photos" label="Context Avatars" icon={Camera} />
+                    <TabButton id="apps" label="Connected Apps" icon={Globe} />
                     <TabButton id="security" label="Danger Zone" icon={AlertTriangle} />
                 </div>
 
@@ -223,6 +249,14 @@ const EditProfile = () => {
                                     <div className="space-y-1.5">
                                         <label className="text-xs font-bold text-slate-400 uppercase flex items-center gap-1.5"><Lock size={12}/> Legal Family Name</label>
                                         <input type="text" className="w-full p-3 bg-slate-100/50 border border-slate-200 text-slate-500 rounded-xl font-medium cursor-not-allowed" value={formData.atomic_names.family} readOnly disabled/>
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <label className="text-xs font-bold text-slate-400 uppercase flex items-center gap-1.5"><Lock size={12}/> Maiden / Birth Name</label>
+                                        <input type="text" className="w-full p-3 bg-slate-100/50 border border-slate-200 text-slate-500 rounded-xl font-medium cursor-not-allowed" value={formData.atomic_names.maiden_name || 'N/A'} readOnly disabled/>
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <label className="text-xs font-bold text-slate-400 uppercase flex items-center gap-1.5"><Lock size={12}/> Legal Gender</label>
+                                        <input type="text" className="w-full p-3 bg-slate-100/50 border border-slate-200 text-slate-500 rounded-xl font-medium cursor-not-allowed" value={formData.gender_identity || 'N/A'} readOnly disabled/>
                                     </div>
                                     <div className="space-y-1.5 md:col-span-2">
                                         <label className="text-xs font-bold text-slate-400 uppercase flex items-center gap-1.5"><Lock size={12}/> National ID (NRIC)</label>
@@ -260,7 +294,16 @@ const EditProfile = () => {
                                     </div>
                                     <div className="p-5 bg-blue-50 rounded-xl border border-blue-100 focus-within:ring-2 ring-blue-200 transition-all">
                                         <div className="flex items-center gap-2 mb-2 text-blue-700 font-bold text-sm"><Briefcase size={16}/> Professional Title (Medium Clearance)</div>
-                                        <input type="text" className="w-full p-3 bg-white border border-blue-200 rounded-xl outline-none" placeholder="e.g. Senior Software Engineer" value={formData.atomic_names.professional_alias} onChange={e => handleTextChange('atomic_names', 'professional_alias', e.target.value)}/>
+                                        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+                                            <div className="md:col-span-4">
+                                                <label className="text-[10px] font-bold text-blue-500 uppercase">Honorific / Title</label>
+                                                <input type="text" className="w-full mt-1 p-3 bg-white border border-blue-200 rounded-xl outline-none text-sm" placeholder="e.g. Dr., Prof." value={formData.atomic_names.honorifics} onChange={e => handleTextChange('atomic_names', 'honorifics', e.target.value)}/>
+                                            </div>
+                                            <div className="md:col-span-8">
+                                                <label className="text-[10px] font-bold text-blue-500 uppercase">Job Title / Alias</label>
+                                                <input type="text" className="w-full mt-1 p-3 bg-white border border-blue-200 rounded-xl outline-none text-sm" placeholder="e.g. Senior Software Engineer" value={formData.atomic_names.professional_alias} onChange={e => handleTextChange('atomic_names', 'professional_alias', e.target.value)}/>
+                                            </div>
+                                        </div>
                                         <label className="flex items-center gap-2 mt-3 cursor-pointer"><input type="checkbox" className="w-4 h-4 text-blue-600 rounded" checked={formData.preferences.show_email_professional} onChange={e => setFormData(prev => ({...prev, preferences: {...prev.preferences, show_email_professional: e.target.checked}}))}/><span className="text-xs text-slate-500 font-medium">Expose Primary Email to Verified Professionals</span></label>
                                     </div>
                                 </div>
@@ -338,6 +381,48 @@ const EditProfile = () => {
                                 </div>
                             </div>
                             <div className="pt-6 border-t border-slate-100 flex justify-end"><button onClick={handleUploadPhotos} className="flex items-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-xl font-bold hover:bg-black transition"><Upload size={18} /> Push Media Payloads</button></div>
+                        </div>
+                    )}
+                    {/* Connected Apps */}
+                    {activeTab === 'apps' && (
+                        <div className="space-y-8 animate-fade-in">
+                            <div>
+                                <h2 className="text-xl font-bold text-slate-900 mb-1">Connected Applications</h2>
+                                <p className="text-sm text-slate-500 mb-6">Manage third-party services that have access to your LIMitless ID contexts.</p>
+                                
+                                {authorizedApps.length === 0 ? (
+                                    <div className="p-10 border-2 border-dashed border-slate-200 rounded-2xl text-center">
+                                        <Globe size={32} className="mx-auto text-slate-300 mb-3" />
+                                        <h3 className="text-sm font-bold text-slate-700">No Apps Connected</h3>
+                                        <p className="text-xs text-slate-500 mt-1">You haven't authorized any external applications yet.</p>
+                                    </div>
+                                ) : (
+                                    <div className="space-y-4">
+                                        {authorizedApps.map(app => (
+                                            <div key={app.id} className="p-5 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                                <div className="flex items-start gap-4">
+                                                    <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0">
+                                                        <Globe size={20} className="text-slate-600" />
+                                                    </div>
+                                                    <div>
+                                                        <h4 className="font-bold text-slate-900 text-base">{app.app_name}</h4>
+                                                        <p className="text-xs text-slate-500 mt-0.5">Authorized on {new Date(app.created_at).toLocaleDateString()}</p>
+                                                        <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-600 uppercase tracking-widest">
+                                                            Scope: {app.scope}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <button 
+                                                    onClick={() => handleRevokeApp(app.id)}
+                                                    className="px-4 py-2 bg-white border border-red-200 text-red-600 rounded-lg text-xs font-bold hover:bg-red-50 transition-colors whitespace-nowrap"
+                                                >
+                                                    Revoke Access
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     )}
 

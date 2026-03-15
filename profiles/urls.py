@@ -1,4 +1,5 @@
-from django.urls import path
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
 from .views import ( ProfileView,
                     RegisterView, 
                     ExportView, 
@@ -7,10 +8,15 @@ from .views import ( ProfileView,
                     AccessHistoryView,
                     IdentitySnapshotListView,
                     ChangePasswordView,
-                    HealthCheckView
+                    HealthCheckView,
+                    UserConsentViewSet
 )
 
+router = DefaultRouter()
+router.register(r'consents', UserConsentViewSet, basename='user-consent')
+
 urlpatterns = [
+    path('', include(router.urls)),
     # The "Context" magic happens in the Headers, not the URL
     path('me/', ProfileView.as_view(), name='my-profile'),
 

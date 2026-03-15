@@ -13,11 +13,21 @@ class BaseProfileStrategy:
         self.request_user = getattr(request, 'user', None) 
         self.names = instance.atomic_names if isinstance(instance.atomic_names, dict) else {}
         self.prefs = instance.preferences if isinstance(instance.preferences, dict) else {}
-        self.requested_lang = getattr(request, 'context_lang', 'en')
+        
+        accept_lang = request.META.get('HTTP_ACCEPT_LANGUAGE', '')
+        if accept_lang:
+            self.requested_lang = accept_lang.split(',')[0].split('-')[0].lower()
+        else:
+            self.requested_lang = 'en'
+
+
+
+        view_name = getattr(request.resolver_match, 'url_name', '')
+        is_dashboard_view = (view_name == 'my-profile')
 
         # check you are owner or admin
-        self.is_self = (self.request_user == self.user)
-        self.is_admin = (self.request_user and self.request_user.is_staff)
+        self.is_self = (self.request_user == self.user) and is_dashboard_view
+        self.is_admin = (self.request_user and getattr(self.request_user, 'is_staff', False))
         self.has_full_access = self.is_self or self.is_admin
 
     def get_latin_full_name(self, include_middle=False):
@@ -42,10 +52,18 @@ class BaseProfileStrategy:
         Returns native script if available and requested, else standard Latin.
         """
         native_dict = self.names.get('native')
+
+        if not isinstance(native_dict, dict):
+            return None
         
-        if isinstance(native_dict, dict) and self.requested_lang in native_dict:
+        # find the native name in dict
+        if self.requested_lang in native_dict:
             return native_dict[self.requested_lang]
-        return self.get_latin_full_name(include_middle=False)
+        
+        if 'en' in native_dict:
+            return native_dict['en']
+
+        return None
 
     def mask_email(self, email):
         """
@@ -60,7 +78,8 @@ class BaseProfileStrategy:
         return "******"
 
     def build_response(self, display_name, native_display, email_display, nric_display, 
-                       show_pronouns=False, show_gender=False, returned_prefs=None):
+                       show_pronouns=False, show_gender=False, returned_prefs=None
+                       ,show_maiden=False,show_honorifics=False):
         """
         If you are the Owner, you see everything. 
         If not, the Strategy dictates exactly what is stripped away.
@@ -68,8 +87,8 @@ class BaseProfileStrategy:
         # Admin or Owner gets the full dict, others get empty dict
         safe_prefs = returned_prefs if self.has_full_access else (returned_prefs or {})
 
-        # Handle maiden names / previous names for legal audits
-        maiden_name = self.names.get('maiden_name', '') if self.has_full_access or getattr(self, '_is_legal_context', False) else ""
+        maiden = self.names.get('maiden_name', '') if (self.has_full_access or show_maiden) else ""
+        honorifics = self.names.get('honorifics', '') if (self.has_full_access or show_honorifics) else ""
 
         return {
             "id": str(self.instance.id),
@@ -84,8 +103,8 @@ class BaseProfileStrategy:
             "identity": {
                 "full_name": display_name,
                 "native_name": native_display,
-                "maiden_name": maiden_name, 
-                "honorifics": self.names.get('honorifics', '') if self.has_full_access else "",
+                "maiden_name": maiden, 
+                "honorifics": honorifics,
                 "nric": self.instance.nric if self.has_full_access else nric_display
             },
             
@@ -106,21 +125,16 @@ class LegalStrategy(BaseProfileStrategy):
     used for KYC, Contracts, Government. 
     """
     def execute(self):
-        # if not owner and not admin, go to Public instantly.
-        if not self.has_full_access:
-            return PublicStrategy(self.instance, self.request, self.base_data).execute()
-        
-        self._is_legal_context = True # for maiden_name exposure
-        native_dict = self.names.get('native', {})
-
         return self.build_response(
             display_name=self.get_latin_full_name(include_middle=True), # Must be exact
-            native_display=native_dict.get(self.requested_lang) if isinstance(native_dict, dict) else None,
+            native_display=self.get_smart_name(),
             email_display=self.user.email,
             nric_display=self.instance.nric,
-            show_pronouns=False, # Law doesn't care about preferred pronouns, only legal gender
+            show_pronouns=True,
             show_gender=True,    
-            returned_prefs=self.prefs
+            returned_prefs=self.prefs,
+            show_honorifics=True,
+            show_maiden=True
         )
 
 
@@ -142,7 +156,9 @@ class ProfessionalStrategy(BaseProfileStrategy):
             nric_display=None,
             show_pronouns=True,  # Common in modern professional profiles
             show_gender=False,   # Strip gender to prevent recruitment bias
-            returned_prefs=self.prefs if self.has_full_access else {'timezone': self.prefs.get('timezone')} # Expose only timezone for scheduling
+            returned_prefs=self.prefs if self.has_full_access else {'timezone': self.prefs.get('timezone')}, # Expose only timezone for scheduling
+            show_honorifics=True,
+            show_maiden=False
         )
 
 
@@ -160,7 +176,7 @@ class SocialStrategy(BaseProfileStrategy):
             email_display=email_display,
             nric_display=None,
             show_pronouns=True,
-            show_gender=False, # Online, nobody knows you're a dog
+            show_gender=False,
             returned_prefs={} 
         )
 
@@ -190,13 +206,8 @@ class PublicStrategy(BaseProfileStrategy):
     used for Default fallback. Zero-Trust. Absolute minimum footprint.
     """
     def execute(self):
-        if not self.has_full_access and not self.prefs.get('is_public_searchable', True):
-            display_name = "Restricted User"
-        else:
-            display_name = self.get_latin_full_name()
-
         return self.build_response(
-            display_name=display_name,
+            display_name=None,
             native_display=None,
             email_display=self.user.email if self.has_full_access else "******",
             nric_display=None,

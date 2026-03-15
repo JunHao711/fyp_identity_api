@@ -2,17 +2,18 @@ from django.db import transaction, connection
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from rest_framework import generics, permissions, status
+from rest_framework import generics, permissions, status, viewsets
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter, inline_serializer
 from drf_spectacular.types import OpenApiTypes
-from .models import Profile, AuditLog, IdentitySnapshot
+from .models import Profile, AuditLog, IdentitySnapshot, UserConsent
 from .serializers import (
     ProfileSerializer, 
     RegisterSerializer,
     AuditLogSerializer, 
-    IdentitySnapshotSerializer
+    IdentitySnapshotSerializer,
+    UserConsentSerializer
 )
 from .permissions import IsContextAllowed
 from .services import generate_gdpr_export_sync 
@@ -184,7 +185,7 @@ class IdentitySnapshotListView(generics.ListAPIView):
         description="Returns a history of changes made to the user's atomic names."
     )
     def get_queryset(self):
-        # 严格遵守数据隔离，只允许看自己的
+        # only allow view own snapshot
         return IdentitySnapshot.objects.filter(
             profile__user=self.request.user
         ).order_by('-created_at')
@@ -223,3 +224,20 @@ class ChangePasswordView(APIView):
             return Response({"message": "Password updated."})
         except ValidationError as e:
             return Response({"error": list(e.messages)}, status=status.HTTP_400_BAD_REQUEST)
+    
+class UserConsentViewSet(viewsets.ModelViewSet):
+    """
+    handle third party app consent approval records
+    """
+    serializer_class = UserConsentSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        # only allow view own consent list
+        return UserConsent.objects.filter(user=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+
+

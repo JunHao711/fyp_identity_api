@@ -13,7 +13,38 @@ const Login = () => {
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const redirectUrl = searchParams.get('redirect');
+    let finalRedirect = '/';
+    const rawRedirect = searchParams.get('redirect');
+
+    if (rawRedirect){
+        let decodedStr = rawRedirect;
+        
+        // decode to get the exact client id and url
+        try {
+            while (decodedStr !== decodeURIComponent(decodedStr)) {
+                decodedStr = decodeURIComponent(decodedStr);
+            }
+        } catch (e) {
+            console.warn("Malformed redirect URI detected, falling back to root.");
+            decodedStr = '/'; 
+        }
+        
+        // 'redirect=' in the string, it indicates that there is still a nested structure.
+        // use the split function to divide it, and obtain the last part of the array to get URL and client id
+        if(decodedStr.includes('redirect=')){
+            const parts = decodedStr.split('redirect=');
+            finalRedirect = parts[parts.length - 1];
+        } else {
+            finalRedirect = decodedStr;
+        }
+
+        // open redirect intercept
+        // must start with / or //
+        if (!finalRedirect.startsWith('/') || finalRedirect.startsWith('//')) {
+            console.warn(`Blocked potential Open Redirect to: ${finalRedirect}`);
+            finalRedirect = '/';
+        }
+    }
 
     // handle normal login
     const handleLogin = async (e) => {
@@ -38,11 +69,7 @@ const Login = () => {
             toast.success('Authentication successful.');
 
             // Handle routing
-            if (redirectUrl) {
-                navigate(decodeURIComponent(redirectUrl));
-            } else {
-                navigate('/');
-            }
+            navigate(finalRedirect);
         } catch (err) {
             console.error(err);
             toast.error('Invalid credentials. Please try again.');
@@ -68,7 +95,7 @@ const Login = () => {
                 }
                 
                 toast.success('Google Authentication successful!');
-                navigate('/');
+                navigate(finalRedirect);
             } catch (err) {
                 console.error("Google Auth API Error:", err);
                 toast.error('Failed to sync with identity server.');

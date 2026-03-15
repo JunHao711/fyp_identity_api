@@ -11,9 +11,8 @@ import Onboarding from './pages/Onboarding';
 import api from './api/axios';
 import { Toaster } from 'react-hot-toast';
 import NotFound from './pages/NotFound';
-import TestClient from './pages/ThirdPartyApp/TestClient';
 import Authorize from './pages/Authorize';
-import TestShop from './pages/ThirdPartyApp/TestShop';
+import OAuthSandbox from './pages/OAuthSandbox';
 
 const PublicRoute = () => {
   const isAuthenticated = !!localStorage.getItem('accessToken')
@@ -62,9 +61,8 @@ function App() {
     <BrowserRouter>
       <Toaster position="top-center" reverseOrder={false} />
       <Routes>
-
-        <Route path="/test-client" element={<TestClient />} />
-        <Route path="/test-shop" element={<TestShop />} />
+        
+        <Route path="/sandbox" element={<OAuthSandbox />} />
         <Route path="/oauth/authorize" element={<Authorize />} />
         
         {/* === Public Routes (No Layout) === */}

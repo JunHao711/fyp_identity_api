@@ -18,7 +18,12 @@ const Authorize = () => {
     useEffect(() => {
         const token = localStorage.getItem('accessToken');
 
+        if (window.location.pathname === '/login') {
+            return;
+        }
+
         if (!token) {
+            
             // if without token, go back to login
             const currentUrl = window.location.pathname + window.location.search;
             navigate(`/login?redirect=${encodeURIComponent(currentUrl)}`, { replace: true });
@@ -40,14 +45,26 @@ const Authorize = () => {
         checkSession();
     }, [navigate, scope]);
 
-    const handleApprove = () => {
-        // generate simulated OAuth Token and send user UUID to thrid party app
-        const mockAuthCode = "lim_auth_" + Math.random().toString(36).substr(2, 9);
-        navigate(`/test-client?success=true&code=${mockAuthCode}&uuid=${user.id}&granted_scope=${scope}`);
+    const handleApprove = async() => {
+        try
+        {
+            await api.post('/api/profiles/consents/', {
+                app_name: clientId,
+                client_id: clientId,
+                scope: scope
+            });
+            const mockAuthCode = "lim_auth_" + Math.random().toString(36).substr(2, 9);
+            navigate(`/sandbox?success=true&code=${mockAuthCode}&uuid=${user.id}&granted_scope=${scope}`);
+        }catch(err)
+        {
+            console.error("Failed to record consent", err)
+            const mockAuthCode = "lim_auth_" + Math.random().toString(36).substr(2, 9);
+            navigate(`/sandbox?success=true&code=${mockAuthCode}&uuid=${user.id}&granted_scope=${scope}`);
+        }
     };
 
     const handleDeny = () => {
-        navigate('/test-client?error=access_denied');
+        navigate('/sandbox?error=access_denied');
     };
 
     if (loading) return (

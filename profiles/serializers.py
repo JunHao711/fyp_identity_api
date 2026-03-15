@@ -1,5 +1,12 @@
 from rest_framework import serializers
-from .models import Profile, ExternalLink, AuditLog, IdentitySnapshot, UserAvatar
+from .models import (
+    Profile, 
+    ExternalLink, 
+    AuditLog, 
+    IdentitySnapshot, 
+    UserAvatar,
+    UserConsent
+)
 from django.contrib.auth.models import User
 from django.db import models, transaction
 from .strategies import ContextStrategyFactory
@@ -76,6 +83,8 @@ class ProfileSerializer(serializers.ModelSerializer):
             'links', 
             'nric',
             'gender_info',
+            'gender_identity',
+            'show_gender_publicly',
             'pronouns',
             'avatar_url',
             'updated_at',
@@ -289,13 +298,11 @@ class ChangePasswordSerializer(serializers.Serializer):
     old_password = serializers.CharField(required=True, write_only=True)
     new_password = serializers.CharField(required=True, write_only=True)
 
-
+# User login
 class UserLoginSerializer(serializers.ModelSerializer):
     """
-    专门给 dj-rest-auth 登录后返回数据用的序列化器。
-    它负责把 User 对象桥接到 Profile 数据上。
+    Used for dj-rest-auth login and return profile serializer
     """
-    # 嵌套调用你原来的 ProfileSerializer
     profile_details = serializers.SerializerMethodField()
 
     class Meta:
@@ -303,9 +310,14 @@ class UserLoginSerializer(serializers.ModelSerializer):
         fields = ['id', 'username', 'email', 'profile_details']
 
     def get_profile_details(self, obj):
-        # obj 是 User 对象，我们获取它关联的 profile
         profile = getattr(obj, 'profile', None)
         if profile:
-            # 使用原本的 ProfileSerializer 序列化 Profile 对象
             return ProfileSerializer(profile, context=self.context).data
         return None
+    
+# User consent management
+class UserConsentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserConsent
+        fields = ['id', 'app_name', 'client_id', 'scope', 'created_at']
+        read_only_fields = ['id', 'created_at']

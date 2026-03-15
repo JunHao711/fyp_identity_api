@@ -1,21 +1,15 @@
 # .gitignore
-
-# 1. Security (NEVER commit these)
 .env
 .DS_Store
 notes.txt
 
-# 2. Python compiled files
 __pycache__/
 *.py[cod]
 *$py.class
 
-# 3. Environment folder (if you use venv)
 venv/
 env/
 
-# 4. Media files (User uploads should not be in git)
 media/
 
-identity-frontend/
 

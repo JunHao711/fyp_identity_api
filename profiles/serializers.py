@@ -6,6 +6,7 @@ from .strategies import ContextStrategyFactory
 from drf_spectacular.utils import extend_schema_field
 from drf_spectacular.types import OpenApiTypes
 from django.utils import timezone
+from allauth.account.models import EmailAddress
 
 # Audit log 
 class AuditLogSerializer(serializers.ModelSerializer):
@@ -38,7 +39,16 @@ class RegisterSerializer(serializers.ModelSerializer):
                     password=validated_data['password'],
                     email=validated_data['email']
                 )
-                Profile.objects.create(user=user, atomic_names={})
+
+                # Once account created, profile will auto create in signals.py
+
+                EmailAddress.objects.create(
+                    user=user, 
+                    email=user.email, 
+                    primary=True, 
+                    verified=True
+                )
+
                 return user
         except Exception as e:
             raise e

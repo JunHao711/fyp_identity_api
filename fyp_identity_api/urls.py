@@ -39,6 +39,8 @@ urlpatterns = [
     path('api/auth/', include('dj_rest_auth.urls')),
     path('api/auth/google/', GoogleLoginView.as_view(), name='google_login'),
 
+    path('accounts/', include('allauth.urls')),
+
     path('api/schema/', SpectacularAPIView.as_view(),name='schema'),
     path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),  
     path('api/login/', TokenObtainPairView.as_view(), name='token_obtain_pair'),

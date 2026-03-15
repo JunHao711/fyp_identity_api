@@ -8,16 +8,7 @@ from .models import (
     IdentitySnapshot, 
     ContextRule
 )
-# username: admin
-# password: admin12345
 
-# hacker
-# iwanthackit123
-
-# globaluser
-# password123
-
-# iniline avatar management
 class UserAvatarInline(admin.TabularInline):
     model = UserAvatar
     extra = 0
@@ -114,3 +105,4 @@ class ContextRuleAdmin(admin.ModelAdmin):
     search_fields = ('name',)
     ordering = ('name',)
     fields = ('name', 'is_active', 'description')
+

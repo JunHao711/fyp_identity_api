@@ -1,0 +1,94 @@
+import React, { useState, useEffect } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { LayoutDashboard, History, LogOut, Shield, Globe, Settings, Fingerprint } from 'lucide-react';
+import api from '../api/axios';
+
+const Layout = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [myId, setMyId] = useState(null);
+
+  // fetch user uuid for profile preview
+  useEffect(() => {
+      const fetchMyId = async () => {
+          try {
+              const res = await api.get('/api/profiles/me/');
+              setMyId(res.data.id);
+          } catch (e) {
+              console.error("Failed to fetch UUID for navigation", e);
+          }
+      };
+      fetchMyId();
+  }, []);
+
+  const isActive = (path) => {
+      if (path.startsWith('/profile/') && location.pathname.startsWith('/profile/')) return true;
+      return location.pathname === path;
+  };
+
+  const navItems = [
+    { icon: LayoutDashboard, label: 'Control Center', path: '/' },
+    { icon: Globe, label: 'Identity Passport', path: myId ? `/profile/${myId}` : '#' },
+    { icon: History, label: 'Audit Trail', path: '/history' },
+    { icon: Settings, label: 'Security & Settings', path: '/edit-profile' },
+  ];
+
+  return (
+    <div className="flex h-screen w-full bg-[#FAFAFA] font-sans overflow-hidden selection:bg-slate-900 selection:text-white">
+        
+       {/* Sidebar */}
+      <aside className="w-64 bg-slate-950 text-white hidden md:flex flex-col flex-shrink-0 relative z-20 shadow-2xl">           
+           
+           {/* Logo Section */}
+           <div className="h-20 flex items-center gap-3 px-6 border-b border-white/10 bg-slate-950">
+               <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center shadow-sm">
+                 <Fingerprint size={18} className="text-slate-900" />
+               </div>
+               <h1 className="font-bold text-lg tracking-widest uppercase">LIMitless<span className="text-slate-500 font-medium">ID</span></h1>
+           </div>
+
+           {/* Navigation Links */}
+           <nav className="flex-1 py-8 px-4 space-y-2">
+               {navItems.map((item) => {
+                 if (item.path === '#') return null;
+
+                 const active = isActive(item.path);
+                 return (
+                     <button 
+                        key={item.path}
+                        onClick={() => navigate(item.path)}
+                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all duration-200
+                          ${active 
+                            ? 'bg-white text-slate-900 shadow-sm' 
+                            : 'text-slate-400 hover:text-white hover:bg-slate-800'}`}
+                     >
+                         <item.icon size={18} className={active ? "text-slate-900" : "text-slate-400"} />
+                         <span>{item.label}</span>
+                     </button>
+                 );
+               })}
+           </nav>
+
+           {/* User Status & Logout */}
+           <div className="p-4 border-t border-white/10 bg-slate-950">
+               <button 
+                onClick={() => { localStorage.clear(); navigate('/login'); }}
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors text-sm font-bold mt-2"
+               >
+                   <LogOut size={16} />
+                   <span>Sign Out</span>
+               </button>
+           </div>
+       </aside>
+
+       {/* Main Content Area */}
+       <main className="flex-1 relative flex flex-col min-w-0 overflow-hidden bg-[#FAFAFA]">
+            <div className="flex-1 overflow-y-auto custom-scrollbar">
+                <Outlet />
+            </div>
+       </main>
+    </div>
+  );
+};
+
+export default Layout;

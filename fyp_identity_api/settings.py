@@ -156,7 +156,6 @@ INSTALLED_APPS = [
     'dj_rest_auth.registration',
 
     'storages',
-    'bootstrap5',
     'corsheaders',
     'drf_yasg',
     'drf_spectacular',

@@ -12,6 +12,11 @@ export default defineConfig({
     headers: {
       'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
       'Cross-Origin-Embedder-Policy': 'unsafe-none',
+    },
+    host: true, // Needed for Docker to map the port
+    port: 5173,
+    watch: {
+      usePolling: true, // Forces Docker to notice file changes
     }
   }
 })

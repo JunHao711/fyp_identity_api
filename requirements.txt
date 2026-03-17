@@ -9,4 +9,8 @@ pytest
 pytest-django
 dj-rest-auth 
 django-allauth 
-request
+requests
+django-storages
+boto3
+drf_yasg
+cryptography

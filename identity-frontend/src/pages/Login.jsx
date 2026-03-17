@@ -15,6 +15,7 @@ const Login = () => {
     const [searchParams] = useSearchParams();
     let finalRedirect = '/';
     const rawRedirect = searchParams.get('redirect');
+    
 
     if (rawRedirect){
         let decodedStr = rawRedirect;

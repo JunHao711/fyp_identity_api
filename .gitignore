@@ -2,6 +2,7 @@
 .env
 .DS_Store
 notes.txt
+django_cmd.md
 
 __pycache__/
 *.py[cod]

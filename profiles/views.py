@@ -20,6 +20,7 @@ from .services import generate_gdpr_export_sync
 from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
 from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from dj_rest_auth.registration.views import SocialLoginView
+from django.conf import settings
 
 # swagger header definition to aceept X-Context_Identity
 CONTEXT_HEADER_PARAM = OpenApiParameter(
@@ -36,7 +37,7 @@ class GoogleLoginView(SocialLoginView):
     the core of google api
     '''
     adapter_class = GoogleOAuth2Adapter # OAuth provider
-    callback_url = "http://localhost:8000/accounts/google/login/callback/" # configuration should match with google
+    callback_url = settings.GOOGLE_CALLBACK_URL # configuration should match with google
     client_class = OAuth2Client #OAuth2 Client
 
 class RegisterView(generics.CreateAPIView):

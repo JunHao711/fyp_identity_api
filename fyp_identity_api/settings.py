@@ -37,35 +37,9 @@ STATIC_URL = 'static/'
 # ALLOWED LEGAL IP
 ALLOWED_LEGAL_IPS = ['127.0.0.1', '::1', 'testserver']
 
-# AWS S3 configuration
-USE_S3 = os.getenv('USE_S3', 'False') == 'True'
 
-if USE_S3:
-    # Access key
-    AWS_ACCESS_KEY_ID = os.getenv('DO_SPACES_ACCESS_KEY')
-    AWS_SECRET_ACCESS_KEY = os.getenv('DO_SPACES_SECRET_KEY')
-    
-    # bucker name
-    AWS_STORAGE_BUCKET_NAME = os.getenv('DO_SPACES_BUCKET_NAME')
-    
-    # tell boto3 do not connect AWS
-    AWS_S3_ENDPOINT_URL = os.getenv('DO_SPACES_ENDPOINT_URL')
-    
-    # access right
-    AWS_DEFAULT_ACL = 'public-read'
-    AWS_S3_OBJECT_PARAMETERS = {
-        'CacheControl': 'max-age=86400', 
-    }
-    
-    # tell django to use S3 for user media
-    DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
-    
-    # add CSS/JS static file
-    # STATICFILES_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
-else:
-    # use local
-    MEDIA_URL = '/media/'
-    MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # Logging configuration
 LOGGING = {
@@ -243,6 +217,10 @@ DATABASES = {
     }
 }
 
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 
 # Password validation
 # https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
@@ -286,13 +264,12 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-]
+cors_env = os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+CORS_ALLOWED_ORIGINS = cors_env.split(",")
 
-# Since you are using custom headers like 'X-Context-Identity', 
-# you might need to explicitly allow headers (optional but safer)
+GOOGLE_CALLBACK_URL = os.getenv("GOOGLE_CALLBACK_URL", "http://localhost:8000/accounts/google/login/callback/")
+
+
 CORS_ALLOW_HEADERS = [
     'accept',
     'accept-encoding',

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, History, LogOut, Shield, Globe, Settings, Fingerprint } from 'lucide-react';
+import { LayoutDashboard, History, LogOut, Globe, Settings, Fingerprint, Terminal } from 'lucide-react';
 import api from '../api/axios';
 
 const Layout = () => {
@@ -31,6 +31,7 @@ const Layout = () => {
     { icon: Globe, label: 'Identity Passport', path: myId ? `/profile/${myId}` : '#' },
     { icon: History, label: 'Audit Trail', path: '/history' },
     { icon: Settings, label: 'Security & Settings', path: '/edit-profile' },
+    { icon: Terminal, label: 'OAuth Sandbox', path: '/sandbox' },
   ];
 
   return (

@@ -124,6 +124,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'dj_rest_auth',
     'allauth',
+    'rest_framework.authtoken',
     'allauth.account',
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google', # google provider
@@ -156,6 +157,7 @@ MIDDLEWARE = [
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'rest_framework.authentication.TokenAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
@@ -163,6 +165,16 @@ REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE':20,
+
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',  # for unauthenticated user
+        'rest_framework.throttling.UserRateThrottle'   # for authenticated user
+    ],
+
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '10/minute',  # 1 min 10 time without key
+        'user': '1000/day'    # 1 day 1000 time with key
+    },
 
     'EXCEPTION_HANDLER': 'profiles.exception_handler.custom_exception_handler',
 

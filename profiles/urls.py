@@ -9,13 +9,15 @@ from .views import ( ProfileView,
                     IdentitySnapshotListView,
                     ChangePasswordView,
                     HealthCheckView,
-                    UserConsentViewSet
+                    UserConsentViewSet,
+                    DeveloperKeyView
 )
 
 router = DefaultRouter()
 router.register(r'consents', UserConsentViewSet, basename='user-consent')
 
 urlpatterns = [
+    path('developer/key/', DeveloperKeyView.as_view(), name='developer-key'),
     path('', include(router.urls)),
     # The "Context" magic happens in the Headers, not the URL
     path('me/', ProfileView.as_view(), name='my-profile'),

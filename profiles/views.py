@@ -21,6 +21,9 @@ from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
 from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from dj_rest_auth.registration.views import SocialLoginView
 from django.conf import settings
+from rest_framework.authtoken.models import Token
+from rest_framework.authentication import TokenAuthentication, SessionAuthentication
+from rest_framework_simplejwt.authentication import JWTAuthentication
 
 # swagger header definition to aceept X-Context_Identity
 CONTEXT_HEADER_PARAM = OpenApiParameter(
@@ -62,6 +65,7 @@ class ProfileView(generics.RetrieveUpdateAPIView):
     User profile
     """
     serializer_class = ProfileSerializer
+    authentication_classes = [JWTAuthentication, TokenAuthentication, SessionAuthentication]
     permission_classes = [permissions.IsAuthenticated]
     
     def get_object(self):
@@ -195,6 +199,7 @@ class HealthCheckView(APIView):
     """
     Check the system health
     """
+    throttle_classes = []
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
@@ -240,5 +245,23 @@ class UserConsentViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
 
+class DeveloperKeyView(APIView):
+    '''
+    Generate developer api key
+    '''
+    permission_classes = [permissions.IsAuthenticated]
 
+    def get(self, request):
+        # get current api
+        try:
+            token = Token.objects.get(user=request.user)
+            return Response({"api_key": token.key, "created": token.created})
+        except Token.DoesNotExist:
+            return Response({"api_key": None})
+
+    def post(self, request):
+        # generate or reset api key
+        Token.objects.filter(user=request.user).delete() # delete old if exist
+        token = Token.objects.create(user=request.user)  # generate new one
+        return Response({"api_key": token.key, "created": token.created})
 

@@ -14,6 +14,7 @@ import NotFound from './pages/NotFound';
 import Authorize from './pages/Authorize';
 import OAuthSandbox from './pages/OAuthSandbox';
 import Landing from './pages/Landing';
+import DeveloperKeys from './pages/DeveloperKeys';
 
 // if authenticated, access Login/Register will auto go Dashboard
 const PublicRoute = () => {
@@ -93,6 +94,7 @@ function App() {
                   <Route path="history" element={<History />} />
                   <Route path="edit-profile" element={<EditProfile />} />
                   <Route path="profile/:id" element={<OtherProfile />} />
+                  <Route path="developer" element={<DeveloperKeys />} />
               </Route>
            </Route>
 

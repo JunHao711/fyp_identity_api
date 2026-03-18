@@ -92,6 +92,7 @@ docker compose logs -f
 
 ## Testing 
 - python -m pytest profiles/tests
+```
 ============================== test session starts ==============================
 platform win32 -- Python 3.13.7, pytest-9.0.1, pluggy-1.6.0
 django: version: 6.0.2, settings: fyp_identity_api.settings (from ini)
@@ -106,7 +107,7 @@ profiles\tests\test_gdpr_and_audit.py ...                                  [ 75%
 profiles\tests\test_zero_trust_guards.py ...                               [100%]
 
 ============================== 12 passed in 13.56s ==============================
-
+```
 
 ## API Routes List
 The backend exposes several key RESTful endpoints. For full documentation, visit the Swagger UI at /api/docs/.

@@ -9,6 +9,8 @@ const DeveloperKeys = () => {
     const [loading, setLoading] = useState(true);
     const [showKey, setShowKey] = useState(false);
     const [copied, setCopied] = useState(false);
+    const baseUrl = import.meta.env.VITE_API_BASE_URL || 'https://limitless-id.dev';
+    const displayKey = showKey && apiKey ? apiKey : '<YOUR_API_KEY>';
 
     useEffect(() => {
         const fetchKey = async () => {
@@ -156,7 +158,7 @@ const DeveloperKeys = () => {
                     <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100">
                         <p className="text-xs font-bold text-slate-500 uppercase mb-4 tracking-widest">Example cURL Request</p>
                         <pre className="text-[11px] font-mono text-slate-700 bg-white p-4 rounded-xl border border-slate-200 overflow-x-auto leading-relaxed shadow-inner">
-                            {`curl -X GET "http://127.0.0.1:8000/api/profiles/me/" -H "Authorization: Token fa7828dea575c52ff02114f3db8369064b140da7" -H "X-Context-Identity: social" -H "Accept-Language: zh"`}
+                            {`curl -X GET "${baseUrl}/api/profiles/me/" -H "Authorization: Token ${displayKey}" -H "X-Context-Identity: social" -H "Accept-Language: zh"`}
                         </pre>
                     </div>
                 </div>

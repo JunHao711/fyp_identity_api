@@ -27,10 +27,10 @@ const Layout = () => {
   };
 
   const navItems = [
-    { icon: LayoutDashboard, label: 'Control Center', path: '/' },
-    { icon: Globe, label: 'Identity Passport', path: myId ? `/profile/${myId}` : '#' },
-    { icon: History, label: 'Audit Trail', path: '/history' },
-    { icon: Settings, label: 'Security & Settings', path: '/edit-profile' },
+    { icon: LayoutDashboard, label: 'Control Center', path: '/app' },
+    { icon: Globe, label: 'Identity Passport', path: myId ? `/app/profile/${myId}` : '#' },
+    { icon: History, label: 'Audit Trail', path: '/app/history' },
+    { icon: Settings, label: 'Security & Settings', path: '/app/edit-profile' },
     { icon: Terminal, label: 'OAuth Sandbox', path: '/sandbox' },
   ];
 

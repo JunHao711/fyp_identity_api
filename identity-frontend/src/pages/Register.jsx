@@ -60,26 +60,44 @@ const Register = () => {
             
             if (err.response && err.response.data) {
                 const data = err.response.data;
-                if (typeof data === 'string') {
-                    msg = data;
-                } else if (data.detail) {
-                    msg = data.detail;
-                } else {
-                    const errorMessages = [];
-                    for (const key in data) {
-                        if (Array.isArray(data[key])) {
-                            errorMessages.push(`${key}: ${data[key][0]}`);
-                        } else if (typeof data[key] === 'string') {
-                            errorMessages.push(`${key}: ${data[key]}`);
-                        }
-                    }
-                    if (errorMessages.length > 0) {
-                        msg = errorMessages.join(' | ');
+
+                if (data.username) {
+                    toast.error(`Username taken: ${data.username[0]}`);
+                    return;
+                }
+
+                if (data.email) {
+                    toast.error(`Email taken: ${data.email[0]}`);
+                    return;
+                }
+
+                if (data.errors) {
+                    if (data.errors.username) return toast.error(`Username: ${data.errors.username[0]}`);
+                    if (data.errors.email) return toast.error(`Email: ${data.errors.email[0]}`);
+                }
+
+                if (data.error_code === 'validation_failed' || (typeof data === 'string' && data.includes('validation_failed'))) {
+                    toast.error("Registration failed. This username or email is already registered.");
+                    return;
+                }
+
+                const errorMessages = [];
+                for (const key in data) {
+                    if (Array.isArray(data[key])) {
+                        const formattedKey = key.charAt(0).toUpperCase() + key.slice(1);
+                        errorMessages.push(`${formattedKey}: ${data[key][0]}`);
+                    } else if (typeof data[key] === 'string' && key !== 'request_id' && key !== 'timestamp') {
+                        errorMessages.push(data[key]);
                     }
                 }
+
+                if (errorMessages.length > 0) {
+                    msg = errorMessages.join(' | ');
+                }
+
             }
             
-            toast.error(msg);
+            toast.error("Registration failed. Please try again.");
         } finally {
             setLoading(false);
         }

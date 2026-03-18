@@ -32,6 +32,7 @@ const Layout = () => {
     { icon: History, label: 'Audit Trail', path: '/app/history' },
     { icon: Settings, label: 'Security & Settings', path: '/app/edit-profile' },
     { icon: Terminal, label: 'OAuth Sandbox', path: '/sandbox' },
+    
   ];
 
   return (

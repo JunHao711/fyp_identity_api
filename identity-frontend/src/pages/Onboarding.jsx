@@ -158,7 +158,7 @@ const Onboarding = () => {
 
             toast.success("Profile setup complete!");
             setTimeout(() => {
-                window.location.href = '/';
+                window.location.href = '/app';
             }, 1000);
             
         } catch (error) {

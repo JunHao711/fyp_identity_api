@@ -11,7 +11,7 @@ const NotFound = () => {
             <h1 className="text-4xl font-extrabold text-slate-900 mb-2">404</h1>
             <p className="text-slate-500 mb-8">Oops! The page you're looking for doesn't exist.</p>
             <button 
-                onClick={() => navigate('/')}
+                onClick={() => navigate('/app')}
                 className="px-6 py-3 bg-slate-900 text-white rounded-xl font-bold hover:bg-black transition"
             >
                 Return Home

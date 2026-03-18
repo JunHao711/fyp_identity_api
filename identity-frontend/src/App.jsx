@@ -18,7 +18,7 @@ import Landing from './pages/Landing';
 // if authenticated, access Login/Register will auto go Dashboard
 const PublicRoute = () => {
   const isAuthenticated = !!localStorage.getItem('accessToken')
-  return isAuthenticated ? <Navigate to="/" replace /> : <Outlet />;
+  return isAuthenticated ? <Navigate to="/app" replace /> : <Outlet />;
 }
 
 // if not authenticated, access Dashboard will go to Login/Register
@@ -58,7 +58,7 @@ const OnboardingGuard = () => {
         <button onClick={() => { localStorage.clear(); window.location.href='/login' }} className="px-4 py-2 bg-slate-900 text-white rounded-lg text-xs font-bold">Return to Sign In</button>
     </div>;  
   // if without onboard, go onboard
-  if (status === 'newbie') return <Navigate to="/onboarding" replace />;
+  if (status === 'newbie') return <Navigate to="/app/onboarding" replace />;
   
   
   // pass validation go to dashboard

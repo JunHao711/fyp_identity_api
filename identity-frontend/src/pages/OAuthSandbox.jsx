@@ -5,6 +5,7 @@ import {
     Terminal, CheckCircle, XCircle, Loader2, ArrowRight
 } from 'lucide-react';
 import api from '../api/axios';
+import { LANGUAGES } from '../utils/languages';
 
 const MOCK_APPS = [
     { id: 'App_Legal', name: 'MediSecure Health', scope: 'legal', icon: Shield, color: 'text-rose-500', bg: 'bg-rose-50', border: 'border-rose-200', desc: 'Requires NRIC and real identity for medical records.' },
@@ -21,6 +22,9 @@ const OAuthSandbox = () => {
     const [payloadData, setPayloadData] = useState(null);
     const [activeScope, setActiveScope] = useState(null);
 
+    const [acceptLanguage, setAcceptLanguage] = useState('en');
+    const [currentUuid, setCurrentUuid] = useState(null);
+
     // Fetch OAuth Callback
     useEffect(() => {
         const success = searchParams.get('success');
@@ -36,35 +40,44 @@ const OAuthSandbox = () => {
         if (success === 'true' && uuid && grantedScope) {
             setAuthStatus('loading');
             setActiveScope(grantedScope);
-            fetchIdentityPayload(uuid, grantedScope);
+            setCurrentUuid(uuid);
+            fetchIdentityPayload(uuid, grantedScope, acceptLanguage);
         }
     }, [searchParams]);
 
-    // Simulate thrid party to get UUID and Scope for user profiles
-    const fetchIdentityPayload = async (uuid, scope) => {
+    useEffect(() => {
+        if (currentUuid && activeScope) {
+            fetchIdentityPayload(currentUuid, activeScope, acceptLanguage);
+        }
+    }, [acceptLanguage]);
+
+    const fetchIdentityPayload = async (uuid, scope, lang) => {
         try {
+            setAuthStatus('loading');
             const res = await api.get(`/api/profiles/${uuid}/`, { 
-                headers: { 'X-Context-Identity': scope, 'Accept-Language': 'zh' },
-                
+                headers: { 'X-Context-Identity': scope, 'Accept-Language': lang },
             });
             setPayloadData(res.data);
             setAuthStatus('success');
         } catch (e) {
             console.error("Payload request blocked by ABAC", e);
             setAuthStatus('error');
+            setPayloadData({ error: "Restricted Access", message: "ABAC Rules prevented data retrieval." });
         }
     };
 
     const handleSimulateLogin = (appId, scope) => {
-        // redirect back
         setAuthStatus('idle');
         setPayloadData(null);
+        setCurrentUuid(null); 
         navigate(`/oauth/authorize?scope=${scope}&client_id=${appId}`);
     };
 
     const clearTerminal = () => {
         setAuthStatus('idle');
         setPayloadData(null);
+        setActiveScope(null);
+        setCurrentUuid(null);
         navigate('/sandbox');
     };
 
@@ -73,7 +86,7 @@ const OAuthSandbox = () => {
             
             {/* Header */}
             <header className="bg-slate-900 border-b border-slate-800 px-6 py-4 sticky top-0 z-10 shadow-lg">
-                <div className="max-w-6xl mx-auto flex justify-between items-center">
+                <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:justify-between items-start md:items-center gap-4">
                     <div className="flex items-center gap-3">
                         <Activity className="text-emerald-500" size={24} />
                         <div>
@@ -81,9 +94,28 @@ const OAuthSandbox = () => {
                             <p className="text-[10px] text-slate-400 font-mono">LimitLess ID Testing Environment</p>
                         </div>
                     </div>
-                    <button onClick={() => navigate('/')} className="text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg transition-colors border border-slate-700">
-                        Exit Sandbox
-                    </button>
+                    
+                    <div className="flex items-center gap-3 w-full md:w-auto">
+                        <div className="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 flex-1 md:flex-none">
+                            <Globe size={12} className="text-slate-400 mr-2" />
+                            <select 
+                                className="bg-transparent outline-none text-xs font-mono font-bold text-emerald-400 cursor-pointer appearance-none w-full"
+                                value={acceptLanguage}
+                                onChange={(e) => setAcceptLanguage(e.target.value)}
+                                title="HTTP Accept-Language Header"
+                            >
+                                {LANGUAGES.map((lang) => (
+                                    <option key={lang.code} value={lang.code}>
+                                        Header: Accept-Language ({lang.code.toUpperCase()}) - {lang.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <button onClick={() => navigate('/app')} className="text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg transition-colors border border-slate-700 shrink-0">
+                            Exit Sandbox
+                        </button>
+                    </div>
                 </div>
             </header>
 
@@ -157,15 +189,15 @@ const OAuthSandbox = () => {
 
                             {authStatus === 'loading' && (
                                 <div className="text-emerald-500 flex flex-col gap-2">
-                                    <p>{'>'} Callback received. Validating token...</p>
-                                    <p className="flex items-center gap-2"><Loader2 size={12} className="animate-spin" /> Fetching payload for scope: [{activeScope}]...</p>
+                                    <p>{'>'} Applying Headers: X-Context=[{activeScope}], Accept-Language=[{acceptLanguage}]</p>
+                                    <p className="flex items-center gap-2"><Loader2 size={12} className="animate-spin" /> Fetching payload from Identity Server...</p>
                                 </div>
                             )}
 
                             {authStatus === 'error' && (
                                 <div className="text-rose-500 flex flex-col gap-2">
-                                    <p>{'>'} Error: Authorization denied.</p>
-                                    <p className="flex items-center gap-2 text-rose-400"><XCircle size={14}/> Handshake terminated.</p>
+                                    <p>{'>'} Error: Authorization denied or Policy Blocked.</p>
+                                    <p className="flex items-center gap-2 text-rose-400"><XCircle size={14}/> {payloadData?.message || "Handshake terminated."}</p>
                                 </div>
                             )}
 
@@ -174,7 +206,6 @@ const OAuthSandbox = () => {
                                     <p className="text-emerald-400 flex items-center gap-2">
                                         <CheckCircle size={14} /> 200 OK: Payload received via API
                                     </p>
-                                    <p className="text-blue-400">{'>'} Decrypting ABAC filtered JSON response:</p>
                                     <div className="bg-slate-900 p-4 rounded-lg border border-slate-800 overflow-x-auto">
                                         <pre className="text-[10px] leading-relaxed text-emerald-300">
                                             {JSON.stringify(payloadData, null, 2)}

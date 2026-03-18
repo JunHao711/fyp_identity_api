@@ -156,7 +156,7 @@ const EditProfile = () => {
                 change_reason: "User updated profile attributes via Settings"
             });
             toast.success('Settings saved securely.');
-            navigate('/');
+            navigate('/app');
         } catch (error) {
             toast.error('Save failed: ' + JSON.stringify(error.response?.data));
         }
@@ -206,7 +206,7 @@ const EditProfile = () => {
         <div className="w-full max-w-6xl mx-auto p-6 md:p-8 font-sans animate-fade-in text-slate-800 relative pb-20">
             
             <div className="flex items-center gap-4 mb-8">
-                <button onClick={() => navigate('/')} className="p-2.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition text-slate-500">
+                <button onClick={() => navigate('/app')} className="p-2.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition text-slate-500">
                     <ArrowLeft size={20} />
                 </button>
                 <div>

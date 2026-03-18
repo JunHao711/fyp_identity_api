@@ -4,7 +4,6 @@ import { Terminal, Shield, Zap, BookOpen, Key, Fingerprint, ArrowRight, Github }
 
 const Landing = () => {
     const navigate = useNavigate();
-    // 动态获取你的后端地址，用于跳转 Swagger 文档
     const apiUrl = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
 
     return (
@@ -42,10 +41,10 @@ const Landing = () => {
                 </div>
             </nav>
 
-            {/* 英雄区 Hero Section */}
+            {/* Hero Section */}
             <main className="max-w-7xl mx-auto px-6 pt-32 pb-20 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
                 
-                {/* 左侧 Copywriting */}
+                {/* Copywriting */}
                 <div className="space-y-8 relative z-10">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-bold uppercase tracking-wider">
                         <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -70,7 +69,7 @@ const Landing = () => {
                     </div>
                 </div>
 
-                {/* 右侧 Code Mockup */}
+                {/* Code Mockup */}
                 <div className="relative">
                     <div className="absolute inset-0 bg-gradient-to-tr from-emerald-500/20 to-blue-500/20 blur-3xl -z-10 rounded-full"></div>
                     <div className="bg-[#0D1117] border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
@@ -100,7 +99,7 @@ const Landing = () => {
                 </div>
             </main>
 
-            {/* 功能亮点 Features */}
+            {/* Features */}
             <section className="border-t border-white/5 bg-slate-900/50 py-20">
                 <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
                     <div className="bg-slate-950 border border-slate-800 p-6 rounded-2xl">

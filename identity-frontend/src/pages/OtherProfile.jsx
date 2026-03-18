@@ -114,7 +114,7 @@ const OtherProfile = () => {
                         <button onClick={() => setScope('public')} className="px-6 py-2.5 bg-white text-slate-700 hover:bg-slate-50 rounded-xl transition-colors font-bold text-sm border border-slate-300 shadow-sm">
                             Downgrade to Public
                         </button>
-                        <button onClick={() => navigate('/')} className="px-6 py-2.5 bg-slate-900 text-white hover:bg-black rounded-xl transition-colors font-bold text-sm shadow-md">
+                        <button onClick={() => navigate('/app')} className="px-6 py-2.5 bg-slate-900 text-white hover:bg-black rounded-xl transition-colors font-bold text-sm shadow-md">
                             Exit Node
                         </button>
                     </div>
@@ -132,7 +132,7 @@ const OtherProfile = () => {
                 </div>
                 <h3 className="text-xl font-bold text-slate-900 tracking-tight">Identity Offline</h3>
                 <p className="text-sm text-slate-500 mt-2 max-w-[280px] text-center">Node does not exist or has been permanently erased from the network.</p>
-                <button onClick={() => navigate('/')} className="mt-8 px-6 py-3 bg-slate-900 text-white rounded-xl text-sm font-semibold hover:bg-black transition-colors shadow-md">
+                <button onClick={() => navigate('/app')} className="mt-8 px-6 py-3 bg-slate-900 text-white rounded-xl text-sm font-semibold hover:bg-black transition-colors shadow-md">
                     Return to Dashboard
                 </button>
             </div>
@@ -146,7 +146,7 @@ const OtherProfile = () => {
 
             {/* Top Navigation & Context Switcher */}
             <header className="bg-white px-6 py-4 border-b border-slate-200 flex flex-col md:flex-row justify-between items-center gap-4 sticky top-0 z-40 shadow-sm">
-                 <button onClick={() => navigate('/')} className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 rounded-lg text-xs font-bold uppercase tracking-widest transition-all self-start md:self-auto shadow-sm">
+                 <button onClick={() => navigate('/app')} className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 rounded-lg text-xs font-bold uppercase tracking-widest transition-all self-start md:self-auto shadow-sm">
                     <ArrowLeft size={16} /> Back
                 </button>
 

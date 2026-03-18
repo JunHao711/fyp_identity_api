@@ -68,7 +68,7 @@ const History = () => {
             
             <header className="bg-white border-b border-slate-200 sticky top-0 z-40">
                 <div className="max-w-6xl mx-auto px-6 h-16 flex items-center gap-4">
-                    <button onClick={() => navigate('/')} className="p-2 text-slate-400 hover:text-black transition-colors rounded-lg hover:bg-slate-50">
+                    <button onClick={() => navigate('/app')} className="p-2 text-slate-400 hover:text-black transition-colors rounded-lg hover:bg-slate-50">
                         <ArrowLeft size={20} />
                     </button>
                     <div className="h-6 w-px bg-slate-200 mx-2"></div>

@@ -13,7 +13,7 @@ const Login = () => {
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    let finalRedirect = '/';
+    let finalRedirect = '/app';
     const rawRedirect = searchParams.get('redirect');
     
 
@@ -43,7 +43,7 @@ const Login = () => {
         // must start with / or //
         if (!finalRedirect.startsWith('/') || finalRedirect.startsWith('//')) {
             console.warn(`Blocked potential Open Redirect to: ${finalRedirect}`);
-            finalRedirect = '/';
+            finalRedirect = '/app';
         }
     }
 

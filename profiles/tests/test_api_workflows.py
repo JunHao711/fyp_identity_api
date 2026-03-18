@@ -54,7 +54,8 @@ class TestAPIWorkflows:
                 "timezone": "Asia/Kuala_Lumpur"
             },
             "identity": {
-                "nric": "990101-14-5555"
+                "nric": "990101-14-5555",
+                "full_name": "Jun Hao Lim"
             },
             "pronouns": "he/him",
             "links": [
@@ -65,7 +66,12 @@ class TestAPIWorkflows:
         }
 
         # send the response 
-        response = client.put('/api/profiles/me/', data=payload, format='json')
+        response = client.put(
+            '/api/profiles/me/', 
+            data=payload, 
+            format='json',
+            HTTP_X_CONTEXT_IDENTITY='legal'  
+        )
         
         assert response.status_code == 200
         data = response.json()

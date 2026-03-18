@@ -90,6 +90,24 @@ docker compose logs -f
 - Django Admin: http://localhost:8000/admin
 - API Swagger Docs: http://localhost:8000/api/docs/
 
+## Testing 
+- python -m pytest profiles/tests
+============================== test session starts ==============================
+platform win32 -- Python 3.13.7, pytest-9.0.1, pluggy-1.6.0
+django: version: 6.0.2, settings: fyp_identity_api.settings (from ini)
+rootdir: C:\Users\lim42\Documents\django_projects\fyp_identity_api
+configfile: pytest.ini
+plugins: Faker-38.0.0, hypothesis-6.148.7, django-4.11.1
+collected 12 items                                                               
+
+profiles\tests\test_abac_strategies.py ....                                [ 33%]
+profiles\tests\test_api_workflows.py ..                                    [ 50%]
+profiles\tests\test_gdpr_and_audit.py ...                                  [ 75%]
+profiles\tests\test_zero_trust_guards.py ...                               [100%]
+
+============================== 12 passed in 13.56s ==============================
+
+
 ## API Routes List
 The backend exposes several key RESTful endpoints. For full documentation, visit the Swagger UI at /api/docs/.
 1. /api/profiles/health/ - System health check and status

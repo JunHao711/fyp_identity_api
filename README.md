@@ -90,35 +90,13 @@ docker compose logs -f
 - Django Admin: http://localhost:8000/admin
 - API Swagger Docs: http://localhost:8000/api/docs/
 
-## Testing 
-- python -m pytest profiles/tests
-```bash
-============================== test session starts ==============================
-platform win32 -- Python 3.13.7, pytest-9.0.1, pluggy-1.6.0
-django: version: 6.0.2, settings: fyp_identity_api.settings (from ini)
-rootdir: C:\Users\lim42\Documents\django_projects\fyp_identity_api
-configfile: pytest.ini
-plugins: Faker-38.0.0, hypothesis-6.148.7, django-4.11.1
-collected 12 items                                                               
+## Environment Setup
+This project uses environment variables for security. The real `.env` file is NOT included in this repository.
 
-profiles\tests\test_abac_strategies.py ....                                [ 33%]
-profiles\tests\test_api_workflows.py ..                                    [ 50%]
-profiles\tests\test_gdpr_and_audit.py ...                                  [ 75%]
-profiles\tests\test_zero_trust_guards.py ...                               [100%]
-
-============================== 12 passed in 13.56s ==============================
-```
-
-## API Routes List
-The backend exposes several key RESTful endpoints. For full documentation, visit the Swagger UI at /api/docs/.
-1. /api/profiles/health/ - System health check and status
-2. /api/docs/ - Swagger UI / OpenAPI Documentation
-3. /api/login/ - Obtain JWT access & refresh tokens
-4. /api/profiles/register/ - Register a new user identity
-5. /api/profiles/me/ - Retrieve or update current user profile (Supports X-Context-Identity header)
-6. /api/profiles/<uuid>/ - Fetch third-party identity payload via UUID and Context
-7. /api/profiles/developer/key/ - Generate or retrieve server-to-server API Key
-8. /api/profiles/export/ - GDPR compliance data export
+1. Copy the template file:
+   `cp .env.example .env`
+2. Open the newly created `.env` file.
+3. **IMPORTANT:** Replace the placeholder values with the real API keys provided in **Appendix D of my Final FYP Report**.
 
 ## Environment Variables
 This project relies heavily on environment variables. You need to create two separate .env files.
@@ -152,3 +130,34 @@ Create a .env file in the identity-frontend/ directory:
 ```
 VITE_API_BASE_URL=[http://127.0.0.1:8000](http://127.0.0.1:8000)
 ```
+
+## Testing 
+- python -m pytest profiles/tests
+```bash
+============================== test session starts ==============================
+platform win32 -- Python 3.13.7, pytest-9.0.1, pluggy-1.6.0
+django: version: 6.0.2, settings: fyp_identity_api.settings (from ini)
+rootdir: C:\Users\lim42\Documents\django_projects\fyp_identity_api
+configfile: pytest.ini
+plugins: Faker-38.0.0, hypothesis-6.148.7, django-4.11.1
+collected 12 items                                                               
+
+profiles\tests\test_abac_strategies.py ....                                [ 33%]
+profiles\tests\test_api_workflows.py ..                                    [ 50%]
+profiles\tests\test_gdpr_and_audit.py ...                                  [ 75%]
+profiles\tests\test_zero_trust_guards.py ...                               [100%]
+
+============================== 12 passed in 13.56s ==============================
+```
+
+## API Routes List
+The backend exposes several key RESTful endpoints. For full documentation, visit the Swagger UI at /api/docs/.
+1. /api/profiles/health/ - System health check and status
+2. /api/docs/ - Swagger UI / OpenAPI Documentation
+3. /api/login/ - Obtain JWT access & refresh tokens
+4. /api/profiles/register/ - Register a new user identity
+5. /api/profiles/me/ - Retrieve or update current user profile (Supports X-Context-Identity header)
+6. /api/profiles/<uuid>/ - Fetch third-party identity payload via UUID and Context
+7. /api/profiles/developer/key/ - Generate or retrieve server-to-server API Key
+8. /api/profiles/export/ - GDPR compliance data export
+

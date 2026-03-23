@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, History, LogOut, Globe, Settings, Fingerprint, Terminal } from 'lucide-react';
+import { LayoutDashboard, History, LogOut, Globe, Settings, Fingerprint, Terminal, Menu, X } from 'lucide-react';
 import api from '../api/axios';
 
 const Layout = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [myId, setMyId] = useState(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // fetch user uuid for profile preview
   useEffect(() => {
@@ -20,6 +21,10 @@ const Layout = () => {
       };
       fetchMyId();
   }, []);
+
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location]);
 
   const isActive = (path) => {
       if (path.startsWith('/profile/') && location.pathname.startsWith('/profile/')) return true;
@@ -39,19 +44,41 @@ const Layout = () => {
   return (
     <div className="flex h-screen w-full bg-[#FAFAFA] font-sans overflow-hidden selection:bg-slate-900 selection:text-white">
         
+       {isMobileMenuOpen && (
+           <div 
+               className="fixed inset-0 bg-black/60 z-40 md:hidden transition-opacity duration-300"
+               onClick={() => setIsMobileMenuOpen(false)}
+           />
+       )}
+
        {/* Sidebar */}
-      <aside className="w-64 bg-slate-950 text-white hidden md:flex flex-col flex-shrink-0 relative z-20 shadow-2xl">           
+      <aside className={`
+          ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} 
+          md:translate-x-0 
+          fixed md:relative inset-y-0 left-0 
+          w-72 md:w-64 
+          bg-slate-950 text-white 
+          flex flex-col flex-shrink-0 
+          z-50 md:z-20 
+          shadow-2xl md:shadow-none
+          transition-transform duration-300 ease-in-out
+      `}>           
            
            {/* Logo Section */}
-           <div className="h-20 flex items-center gap-3 px-6 border-b border-white/10 bg-slate-950">
-               <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center shadow-sm">
-                 <Fingerprint size={18} className="text-slate-900" />
+           <div className="h-20 flex items-center justify-between gap-3 px-6 border-b border-white/10 bg-slate-950">
+               <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center shadow-sm">
+                        <Fingerprint size={18} className="text-slate-900" />
+                    </div>
+                    <h1 className="font-bold text-lg tracking-widest uppercase">LIMitless<span className="text-slate-500 font-medium">ID</span></h1>
                </div>
-               <h1 className="font-bold text-lg tracking-widest uppercase">LIMitless<span className="text-slate-500 font-medium">ID</span></h1>
+               <button onClick={() => setIsMobileMenuOpen(false)} className="md:hidden text-slate-500 hover:text-white">
+                   <X size={20} />
+               </button>
            </div>
 
            {/* Navigation Links */}
-           <nav className="flex-1 py-8 px-4 space-y-2">
+           <nav className="flex-1 py-8 px-4 space-y-2 overflow-y-auto custom-scrollbar">
                {navItems.map((item) => {
                  if (item.path === '#') return null;
 
@@ -86,6 +113,22 @@ const Layout = () => {
 
        {/* Main Content Area */}
        <main className="flex-1 relative flex flex-col min-w-0 overflow-hidden bg-[#FAFAFA]">
+            <header className="h-16 border-b border-slate-200 bg-white flex items-center justify-between px-4 flex-shrink-0 md:hidden sticky top-0 z-30">
+                <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 bg-slate-950 rounded-lg flex items-center justify-center shadow-sm">
+                        <Fingerprint size={16} className="text-white" />
+                    </div>
+                    <h1 className="font-bold text-base tracking-widest uppercase text-slate-950">LIMitless<span className="text-slate-500 font-medium">ID</span></h1>
+                </div>
+                <button 
+                    onClick={() => setIsMobileMenuOpen(true)}
+                    className="p-2 rounded-lg bg-slate-100 text-slate-900 hover:bg-slate-200"
+                >
+                    <Menu size={20} />
+                </button>
+            </header>
+
+            {/* Content Outlet */}
             <div className="flex-1 overflow-y-auto custom-scrollbar">
                 <Outlet />
             </div>

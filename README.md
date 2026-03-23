@@ -92,7 +92,7 @@ docker compose logs -f
 
 ## Testing 
 - python -m pytest profiles/tests
-```
+```bash
 ============================== test session starts ==============================
 platform win32 -- Python 3.13.7, pytest-9.0.1, pluggy-1.6.0
 django: version: 6.0.2, settings: fyp_identity_api.settings (from ini)

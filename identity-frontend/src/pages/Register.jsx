@@ -34,12 +34,26 @@ const Register = () => {
 
     const handleRegister = async (e) => {
         e.preventDefault();
-        
-        // Basic Validation handled via Toast
+
+        // username cannot contain space or special char
+        const usernameRegex = /^[a-zA-Z0-9_]+$/;
+        if (!usernameRegex.test(formData.username)) {
+            toast.error("Username can only contain letters, numbers, and underscores (no spaces).");
+            return;
+        }
+
+        // the password length should be at least 8
+        if (formData.password.length < 8) {
+            toast.error("Password must be at least 8 characters long.");
+            return;
+        }
+
+        // password should be match with confirmpassword
         if (formData.password !== formData.confirmPassword) {
             toast.error("Passwords do not match.");
             return;
         }
+        
 
         setLoading(true);
 
@@ -56,29 +70,29 @@ const Register = () => {
 
         } catch (err) {
             console.error("Full Error:", err.response);
-            let msg = "Registration failed. Please try again.";
             
             if (err.response && err.response.data) {
                 const data = err.response.data;
 
                 if (data.username) {
-                    toast.error(`Username taken: ${data.username[0]}`);
+                    toast.error(`Username error: ${data.username[0]}`);
                     return;
                 }
 
                 if (data.email) {
-                    toast.error(`Email taken: ${data.email[0]}`);
+                    toast.error(`Email error: ${data.email[0]}`);
+                    return;
+                }
+
+                if (data.password) {
+                    toast.error(`Password error: ${data.password[0]}`);
                     return;
                 }
 
                 if (data.errors) {
                     if (data.errors.username) return toast.error(`Username: ${data.errors.username[0]}`);
                     if (data.errors.email) return toast.error(`Email: ${data.errors.email[0]}`);
-                }
-
-                if (data.error_code === 'validation_failed' || (typeof data === 'string' && data.includes('validation_failed'))) {
-                    toast.error("Registration failed. This username or email is already registered.");
-                    return;
+                    if (data.errors.password) return toast.error(`Password: ${data.errors.password[0]}`);
                 }
 
                 const errorMessages = [];
@@ -86,18 +100,16 @@ const Register = () => {
                     if (Array.isArray(data[key])) {
                         const formattedKey = key.charAt(0).toUpperCase() + key.slice(1);
                         errorMessages.push(`${formattedKey}: ${data[key][0]}`);
-                    } else if (typeof data[key] === 'string' && key !== 'request_id' && key !== 'timestamp') {
-                        errorMessages.push(data[key]);
                     }
                 }
 
                 if (errorMessages.length > 0) {
-                    msg = errorMessages.join(' | ');
+                    toast.error(errorMessages[0]);
+                    return;
                 }
-
             }
             
-            toast.error("Registration failed. Please try again.");
+            toast.error("Registration failed. Please check your inputs and try again.");
         } finally {
             setLoading(false);
         }

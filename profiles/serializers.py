@@ -21,7 +21,7 @@ class AuditLogSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = AuditLog
-        fields = ['id', 'actor_username', 'context_accessed', 'status', 'reason', 'timestamp']
+        fields = ['id', 'actor_username', 'context_accessed', 'status', 'reason', 'timestamp', 'trace_id', 'ip_address', 'path']
 
 # External link
 class ExternalLinkSerializer(serializers.ModelSerializer):

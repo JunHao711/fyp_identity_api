@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Terminal, Shield, Zap, BookOpen, Key, Fingerprint, ArrowRight, Github } from 'lucide-react';
+import { Terminal, Shield, Zap, BookOpen, Key, Fingerprint, ArrowRight } from 'lucide-react';
 
 const Landing = () => {
     const navigate = useNavigate();
@@ -9,7 +9,7 @@ const Landing = () => {
     return (
         <div className="min-h-screen bg-slate-950 font-sans text-slate-300 selection:bg-emerald-500 selection:text-white overflow-x-hidden">
             
-            {/* 顶栏 Navigation */}
+            {/* Navigation */}
             <nav className="fixed top-0 w-full z-50 bg-slate-950/80 backdrop-blur-md border-b border-white/5">
                 <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -47,8 +47,7 @@ const Landing = () => {
                 {/* Copywriting */}
                 <div className="space-y-8 relative z-10">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-bold uppercase tracking-wider">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        v1.0 Production Ready
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>JH LIM
                     </div>
                     
                     <h1 className="text-5xl md:text-6xl font-extrabold text-white leading-tight">
@@ -56,7 +55,7 @@ const Landing = () => {
                     </h1>
                     
                     <p className="text-lg text-slate-400 max-w-xl leading-relaxed">
-                        A zero-trust, industrial-grade OAuth 2.0 Identity Provider. Integrate secure authentication, role-based access control, and user profile management into your app in minutes.
+                        A zero-trust, OAuth 2.0 Identity Provider. Integrate secure authentication, attribute-based access control, and user profile management.
                     </p>
 
                     <div className="flex flex-wrap items-center gap-4 pt-4">

@@ -40,7 +40,7 @@ api.interceptors.response.use(
             // get trace id
             const traceId = error.response.headers['x-trace-id'] || error.response.data?.request_id || 'N/A';
             
-            //
+            // 401 unauthorized
             if(status === 401 && !originalRequest._retry){
                 if (originalRequest.url.includes('/login/')) {
                     return Promise.reject(error);
@@ -51,7 +51,7 @@ api.interceptors.response.use(
                 window.location.href = '/login'; 
                 return Promise.reject(error);
             }
-            //
+            // 403 forbidden
             if (status == 403){
                 console.error(`ABAC Violation intercepted! Trace ID: ${traceId}`, error.response.data);
                 toast.error(error.response.data.message || "Access Denied: Context restriction.");

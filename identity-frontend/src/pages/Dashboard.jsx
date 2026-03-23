@@ -114,6 +114,7 @@ const Dashboard = () => {
             case 'social': return atomic.nickname || legalName;
             case 'professional': return atomic.professional_alias || legalName;
             case 'public': return atomic.nickname || legalName;
+            case 'religious': return atomic.religious_name || legalName;
             default: return legalName;
         }
     };
@@ -180,6 +181,7 @@ const Dashboard = () => {
                         <p className="text-xs text-slate-500 font-bold uppercase tracking-widest mt-1">
                              {scope === 'professional' ? 'Professional Alias' :
                               scope === 'social' ? 'Social Nickname' : 
+                              scope === 'religious' ? 'Religious/Baptism Name' :
                               scope === 'public' ? 'Public Identity' : 'Verified Legal Name'}
                         </p>
 
@@ -192,7 +194,7 @@ const Dashboard = () => {
                             </div>
                             <div className="flex items-center gap-3 text-sm text-slate-600 border-b border-slate-50 pb-3">
                                 <MapPin size={16} className="text-slate-400"/>
-                                <span>{profile.preferences?.timezone || "Asia/Singapore"}</span>
+                                <span>{profile.preferences?.timezone || "Restricted by Context"}</span>
                             </div>
                             <div className="flex items-center gap-3 text-sm text-slate-600 pb-2">
                                 <User size={16} className="text-slate-400"/>

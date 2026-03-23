@@ -11,7 +11,7 @@ import toast from 'react-hot-toast';
 const STEPS = [
     { id: 1, label: 'Legal Identity' },
     { id: 2, label: 'Work' },
-    { id: 3, label: 'Social' },
+    { id: 3, label: 'Social & Community' },
     { id: 4, label: 'Photo' }
 ];
 
@@ -28,7 +28,8 @@ const Onboarding = () => {
             maiden_name: '',
             honorifics: '',
             nickname: '', 
-            professional_alias: '' 
+            professional_alias: '' ,
+            religious_name: ''
         },
         gender_identity: '',
         preferences: { 
@@ -62,7 +63,10 @@ const Onboarding = () => {
                         given: data.atomic_names?.given || '',
                         family: data.atomic_names?.family || '',
                         nickname: data.atomic_names?.nickname || '',
+                        religious_name: data.atomic_names?.religious_name || '',
                         professional_alias: data.atomic_names?.professional_alias || '',
+                        maiden_name: data.atomic_names?.maiden_name || '',
+                        honorifics: data.atomic_names?.honorifics || ''
                     },
                     preferences: {
                         ...prev.preferences,
@@ -382,6 +386,19 @@ const Onboarding = () => {
                                     />
                                     <p className="text-[10px] text-slate-400 uppercase tracking-wide mt-1">Hides your legal name in public forums.</p>
                                 </div>
+
+                                <div className="space-y-1.5 pt-4">
+                                    <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">Religious / Baptism Name (Optional)</label>
+                                    <input 
+                                        type="text"
+                                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-medium focus:bg-white focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-all"
+                                        placeholder="e.g. Christian, David, etc."
+                                        value={formData.atomic_names.religious_name} 
+                                        onChange={e => handleTextChange('atomic_names', 'religious_name', e.target.value)}
+                                    />
+                                    <p className="text-[10px] text-slate-400 uppercase tracking-wide mt-1">Isolated strictly for Religious contexts.</p>
+                                </div>
+
 
                                 <div className="pt-6 mt-6 border-t border-slate-100">
                                     <label className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">

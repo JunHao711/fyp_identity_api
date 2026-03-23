@@ -136,9 +136,8 @@ const DeveloperKeys = () => {
                                     <AlertTriangle size={20} className="text-rose-500 shrink-0 mt-0.5" />
                                     <div className="flex-1">
                                         <h4 className="text-xs font-bold text-rose-500 uppercase tracking-wider">Security Protocol</h4>
-                                        <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">
-                                            This key grants full access to your identity data across all authorized contexts. 
-                                            <strong> Never share this key</strong> or commit it to version control.
+                                        <p className="text-[11px] text-slate-400 mt-1 leading-relaxed text-white">
+                                            <strong>This key grants full access to your identity data across all authorized contexts.  Never share this key to unknown people</strong> 
                                         </p>
                                     </div>
                                     <button onClick={generateKey} className="shrink-0 flex items-center gap-2 px-4 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-colors">
